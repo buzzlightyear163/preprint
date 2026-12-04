@@ -96,7 +96,7 @@ Read it yourself: [länk]
 ```text
 [X] holders.
 
-Markets used to wait for the headline. This week they moved on rumors of a paper nobody had read yet.
+Markets used to wait for the headline. This week they moved on rumors of papers that weren't even out yet.
 
 That's who PREPRINT is for: the trader who'd rather read the abstract than the replies. Every paper on the wire links straight to the source, and every score shows exactly which words earned it.
 

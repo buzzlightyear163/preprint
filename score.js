@@ -16,7 +16,7 @@
     ["module lattice", 24, /module[- ]lattice|ring-?lwe|module-?lwe|\blwe\b|learning with errors/i],
     ["RSA", 22, /\brsa\b|integer factori|factoring/i],
     ["SVP", 18, /shortest vector|\bsvp\b/i],
-    ["lattice", 16, /lattice/i],
+    ["lattice", 16, /lattice[- ]based|lattice[- ]crypt|lattices? (problems?|reduction|sieving|attacks?|signatures?|schemes?|assumptions?)|(module|ideal|ring|structured|integral|knapsack|q-ary|ntru|low-density) lattices?/i],
     ["SLH-DSA", 12, /slh-?dsa|sphincs/i],
     ["post-quantum", 8, /post-?quantum|\bpqc\b/i],
     ["isogeny", 8, /isogen/i],
@@ -24,12 +24,12 @@
   const CLAIMS = [
     ["subexponential", 18, /sub-?exponential|quasi-?polynomial|polynomial[- ]time|p\^\{?o\(1\)/i],
     ["Shor", 16, /\bshor('s)?\b/i],
-    ["quantum algorithm", 14, /quantum (algorithm|attack|circuit)s?/i],
+    ["quantum algorithm", 14, /quantum (algorithm|attack|cryptanaly)\w*/i],
     ["logical qubits", 12, /logical qubits?/i],
     ["key recovery", 12, /key[- ]recovery|recover(s|ing)? the (secret|private) key|private[- ]key recovery/i],
     ["resource estimate", 10, /resource estimat/i],
     ["qubits", 8, /qubits?/i],
-    ["attack", 8, /\battack|cryptanaly|\bbreak(s|ing)?\b/i],
+    ["attack", 8, /\battacks?\b|cryptanaly/i],
     ["Toffoli", 5, /toffoli/i],
   ];
   const MARKET = [["crypto assets", 10, /bitcoin|blockchain|cryptocurrenc|ethereum|solana|crypto(-| )?assets?/i]];
@@ -45,15 +45,16 @@
     const mk = hit(MARKET);
     const target = tg.length ? Math.min(60, tg[0][1] + 0.3 * tg.slice(1).reduce((s, x) => s + x[1], 0)) : 0;
     let claim = Math.min(40, cl.reduce((s, x) => s + x[1], 0));
+    if (!tg.length) claim = claim * 0.5; // a strong claim about nothing a wallet depends on counts half
     if (/attacks and cryptanalysis/i.test(p.cat || "")) claim = Math.min(40, claim + 6);
     const market = Math.min(10, mk.reduce((s, x) => s + x[1], 0));
-    const s = Math.min(99, Math.round(target + claim + market));
+    const s = Math.min(99, Math.round(target + claim + (tg.length ? market : market * 0.5)));
     const keys = [...new Set([...tg, ...cl].sort((a, b) => b[2] - a[2] || b[1] - a[1]).map((x) => x[0]))];
     return {
       s,
       keys: keys.slice(0, 3),
       all: keys,
-      parts: { target: Math.round(target), claim: Math.round(claim), market: Math.round(market) },
+      parts: { target: Math.round(target), claim: Math.round(claim), market: Math.round(tg.length ? market : market * 0.5) },
       top: tg[0] ? tg[0][0] : null,
       claims: cl.map((x) => x[0]),
     };

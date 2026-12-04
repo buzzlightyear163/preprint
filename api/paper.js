@@ -15,13 +15,34 @@ function parseId(raw) {
   return null;
 }
 
-async function arxiv(id) {
-  const xml = await getText(`https://export.arxiv.org/api/query?id_list=${encodeURIComponent(id)}&max_results=1`, 10000);
-  if (!xml) return null;
-  const e = tag(xml, "entry");
-  if (!e || /<title>Error<\/title>/i.test(e)) return null;
-  const title = strip(tag(e, "title"));
-  if (!title) return null;
+function metaTags(html) {
+  return (n) => {
+    const re = new RegExp(`<meta[^>]+(?:name|property)="${n}"[^>]+content="([^"]*)"`, "gi");
+    const out = []; let m; while ((m = re.exec(html))) out.push(strip(m[1])); return out;
+  };
+}
+
+async function arxiv(id, trace) {
+  const xml = await getText(`https://export.arxiv.org/api/query?id_list=${encodeURIComponent(id)}&max_results=1`, 8000, "application/atom+xml", trace);
+  const e = xml ? tag(xml, "entry") : "";
+  const title = e && !/<title>Error<\/title>/i.test(e) ? strip(tag(e, "title")) : "";
+  if (!title) {
+    // fallback: the abstract page carries citation meta tags
+    const html = await getText(`https://arxiv.org/abs/${id}`, 9000, "text/html", trace);
+    if (!html) return null;
+    const meta = metaTags(html);
+    const t2 = meta("citation_title")[0];
+    if (!t2) return null;
+    const date = meta("citation_online_date")[0] || meta("citation_date")[0];
+    const prim = strip((html.match(/primary-subject[^>]*>([^<]+)</) || [])[1] || "");
+    return {
+      id, src: "arXiv", cat: (prim.match(/\(([^)]+)\)/) || [])[1] || "",
+      t: new Date(Date.parse((date || "").replace(/\//g, "-")) || Date.now()).toISOString(),
+      title: t2, abs: meta("citation_abstract")[0] || meta("og:description")[0] || "",
+      authors: meta("citation_author").map((a) => a.split(",").reverse().join(" ").trim()).join(", "),
+      url: `https://arxiv.org/abs/${id}`,
+    };
+  }
   const primary = attrs(e, "arxiv:primary_category", "term")[0] || attrs(e, "category", "term")[0] || "";
   return {
     id, src: "arXiv", cat: primary,
@@ -32,9 +53,9 @@ async function arxiv(id) {
   };
 }
 
-async function eprint(id) {
+async function eprint(id, trace) {
   // 1) OAI-PMH record (Dublin Core)  2) the paper page's citation meta tags
-  const oai = await getText(`https://eprint.iacr.org/oai?verb=GetRecord&metadataPrefix=oai_dc&identifier=oai:eprint.iacr.org:${id}`, 9000);
+  const oai = await getText(`https://eprint.iacr.org/oai?verb=GetRecord&metadataPrefix=oai_dc&identifier=oai:eprint.iacr.org:${id}`, 9000, "*/*", trace);
   if (oai && /<dc:title>/i.test(oai)) {
     const dates = tags(oai, "dc:date").map(strip).sort();
     return {
@@ -46,12 +67,9 @@ async function eprint(id) {
       url: `https://eprint.iacr.org/${id}`,
     };
   }
-  const html = await getText(`https://eprint.iacr.org/${id}`, 9000, "text/html");
+  const html = await getText(`https://eprint.iacr.org/${id}`, 9000, "text/html", trace);
   if (!html) return null;
-  const meta = (n) => {
-    const re = new RegExp(`<meta[^>]+(?:name|property)="${n}"[^>]+content="([^"]*)"`, "gi");
-    const out = []; let m; while ((m = re.exec(html))) out.push(strip(m[1])); return out;
-  };
+  const meta = metaTags(html);
   const title = meta("citation_title")[0] || strip((html.match(/<h3[^>]*>([\s\S]*?)<\/h3>/) || [])[1]);
   if (!title) return null;
   const absBlock = (html.match(/Abstract<\/h5>\s*<p[^>]*>([\s\S]*?)<\/p>/i) || [])[1];
@@ -91,8 +109,9 @@ async function btcNow() {
 module.exports = async (req, res) => {
   const q = parseId((req.query && (req.query.id || req.query.p)) || "");
   if (!q) return send(res, 400, { error: "That isn't an arXiv or ePrint ID. Try 2603.28846 or 2026/3020." });
-  const p = q.src === "arXiv" ? await arxiv(q.id) : await eprint(q.id);
-  if (!p) return send(res, 404, { error: `${q.src} has no paper ${q.id}, or it didn't answer. Try again in a moment.` });
+  const trace = [];
+  const p = q.src === "arXiv" ? await arxiv(q.id, trace) : await eprint(q.id, trace);
+  if (!p) return send(res, 404, { error: `${q.src} has no paper ${q.id}, or it didn't answer. Try again in a moment.`, trace });
 
   const t = Math.floor(Date.parse(p.t) / 1000);
   const nowS = Math.floor(Date.now() / 1000);

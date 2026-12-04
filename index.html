@@ -612,6 +612,17 @@ const ago = (ms) => { const m = Math.max(1, Math.round(ms / 6e4)); if (m < 60) r
 const day = (t) => new Date(t).toLocaleDateString("en-GB", { day:"numeric", month:"short", year:"numeric", timeZone:"UTC" });
 const dayShort = (t) => new Date(t).toLocaleDateString("en-GB", { day:"numeric", month:"short", timeZone:"UTC" });
 const toast = (msg) => { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 1800); };
+/* light TeX clean-up for titles and abstracts ($\mathbb{F}_p$ → F_p) */
+function tex(v) {
+  return String(v || "")
+    .replace(/\\(left|right)/g, "").replace(/\\\[|\\\]/g, " ")
+    .replace(/\$\$?([^$]+?)\$\$?/g, "$1")
+    .replace(/\\(mathbb|mathcal|mathrm|mathsf|mathbf|mathfrak|text|textbf|textit|emph|operatorname)\{([^}]*)\}/g, "$2")
+    .replace(/\\sqrt/g, "√").replace(/\\lceil/g, "⌈").replace(/\\rceil/g, "⌉").replace(/\\lfloor/g, "⌊").replace(/\\rfloor/g, "⌋")
+    .replace(/\\cdot/g, "·").replace(/\\times/g, "×").replace(/\\approx/g, "≈").replace(/\\leq?\b/g, "≤").replace(/\\geq?\b/g, "≥")
+    .replace(/\\in\b/g, "∈").replace(/\\Theta/g, "Θ").replace(/\\ell/g, "ℓ").replace(/\\lambda/g, "λ").replace(/\\(varepsilon|epsilon)/g, "ε").replace(/\\(sim|tilde)/g, "~")
+    .replace(/\\(log|ln|exp|det)\b/g, " $1 ").replace(/\\([a-zA-Z]+)/g, "$1").replace(/\\,|\\;|\\!/g, " ").replace(/[{}]/g, "").replace(/--/g, "–").replace(/\s+/g, " ").trim();
+}
 const short = (s, n = 4) => s.length > n * 2 + 3 ? s.slice(0, n) + "…" + s.slice(-n) : s;
 const buyUrl = () => !CONFIG.ca ? "#token" : /pump$/.test(CONFIG.ca) ? `https://pump.fun/coin/${CONFIG.ca}` : `https://raydium.io/launchpad/token/?mint=${CONFIG.ca}`;
 const siteUrl = () => (CONFIG.site ? "https://" + CONFIG.site.replace(/^https?:\/\//, "") : location.origin);
@@ -671,7 +682,7 @@ function renderWire() {
     const fn = S.fn[p.id];
     return `<li class="row ${S.open === p.id ? "sel" : ""}" data-id="${esc(p.id)}">
       <div class="sc ${M.band(p.sc.s)}">${p.sc.s}</div>
-      <div class="ti"><h3>${esc(p.title)}${fn ? `<sup>${fn}</sup>` : ""}</h3>
+      <div class="ti"><h3>${esc(tex(p.title))}${fn ? `<sup>${fn}</sup>` : ""}</h3>
         <div class="meta">${meta}<span class="kw">${p.sc.keys.map((k) => `<mark class="${p.sc.s < 40 ? "lo" : ""}">${esc(k)}</mark>`).join("")}</span></div></div>
       <div class="mv">${mv == null ? `<b class="nil">—</b>` : `<b class="${mv >= 0 ? "up" : "dn"}">${pct(mv)}</b>`}<span>BTC 24h</span></div>
     </li>`;
@@ -797,9 +808,9 @@ async function openPaper(p, opts = {}) {
   $("#result").hidden = false;
   $("#r-id").textContent = prettyId(p);
   $("#r-meta").innerHTML = `<b>${esc(p.pinned ? p.src : prettyId(p))}</b>${p.cat ? ` · ${esc(p.cat)}` : ""} · posted ${day(p.t)}${p.pinned ? " · pinned by hand" : ""}`;
-  $("#r-title").textContent = p.title;
+  $("#r-title").textContent = tex(p.title);
   $("#r-auth").textContent = p.authors || (p.pinned ? `${p.papers || 1} papers` : "");
-  $("#r-abs").innerHTML = p.abs ? highlight(p.abs) : `<span class="nil">The abstract loads when you open the paper with the check above.</span>`;
+  $("#r-abs").innerHTML = p.abs ? highlight(tex(p.abs)) : `<span class="nil">The abstract loads when you open the paper with the check above.</span>`;
   $("#r-link").href = p.url || "#";
   $("#r-link").textContent = p.src === "arXiv" ? "Read it on arXiv ↗" : p.src === "ePrint" ? "Read it on ePrint ↗" : "Read the release ↗";
   const vs = $("#v-score"); vs.className = "v-score " + M.band(sc.s); vs.textContent = sc.s;
@@ -817,7 +828,7 @@ async function openPaper(p, opts = {}) {
   // older papers: ask the server for BTC at posting
   if (!b.at && !p.pinned && !p.btc) {
     const r = await fetchJSON(`/api/paper?id=${encodeURIComponent(p.id)}`);
-    if (r && r.btc && S.open === p.id) { p.btc = r.btc; if (!p.abs && r.abs) $("#r-abs").innerHTML = highlight(r.abs); paintBtc(r.btc); drawCard(p, r.btc); }
+    if (r && r.btc && S.open === p.id) { p.btc = r.btc; if (!p.abs && r.abs) $("#r-abs").innerHTML = highlight(tex(r.abs)); paintBtc(r.btc); drawCard(p, r.btc); }
   }
 }
 function paintBtc(b) {
@@ -857,7 +868,7 @@ async function drawCard(p, b) {
   x.fillStyle = P.mute; x.font = "400 17px 'Plex Mono'";
   x.fillText(`${p.pinned ? p.src.toUpperCase() + " · PINNED" : prettyId(p)}${p.cat && !p.pinned ? " · " + p.cat : ""} · ${day(p.t)}`.slice(0, 74), X0, 168);
   x.fillStyle = P.ink; x.font = "500 46px Newsreader";
-  const lines = wrap(x, p.title, Wt, 3);
+  const lines = wrap(x, tex(p.title), Wt, 3);
   lines.forEach((l, i) => x.fillText(l, X0, 226 + i * 54));
   let ky = 226 + lines.length * 54 + 4, kx = X0;
   x.font = "400 16px 'Plex Mono'";
@@ -881,7 +892,7 @@ async function drawCard(p, b) {
   // share links
   const url = reportUrl(p);
   const n = b && b.at && b.now ? ` BTC since posted: ${pct(b.now / b.at - 1)}.` : "";
-  const text = `${sc.s}/99 on PREPRINT, ${M.verdict(sc.s).toLowerCase()}.\n\n"${p.title.length > 140 ? p.title.slice(0, 137) + "…" : p.title}"${n}\n\n${url}`;
+  const text = `${sc.s}/99 on PREPRINT, ${M.verdict(sc.s).toLowerCase()}.\n\n"${tex(p.title).length > 140 ? tex(p.title).slice(0, 137) + "…" : tex(p.title)}"${n}\n\n${url}`;
   $("#post").href = `https://x.com/intent/post?text=${encodeURIComponent(text)}`;
   $("#dl").onclick = () => cv.toBlob((bl) => { const a = document.createElement("a"); a.href = URL.createObjectURL(bl); a.download = `preprint-${String(p.id).replace(/[^\w.-]+/g, "-")}.png`; a.click(); });
   $("#copy").onclick = () => { navigator.clipboard?.writeText(url); toast("Link copied"); };
@@ -908,7 +919,7 @@ function renderAlert() {
   if (!p) return;
   const b = btcFor(p, S.btc);
   $("#alert").innerHTML = `<div class="alert-h"><span class="mk"><svg width="13" height="13" viewBox="0 0 32 32"><path fill="currentColor" d="M13.6 2h4.8v7.2h7.6v4.4h-7.6v9.2L16 30l-2.4-7.2v-9.2H6V9.2h7.6z"/></svg></span><b>PREPRINT desk</b><span>alert preview</span><span class="next">bot is next</span></div>
-    <div class="alert-b"><div class="a1">${M.verdict(p.sc.s)} · ${p.sc.s}/99</div><h4>${esc(p.title)}</h4>
+    <div class="alert-b"><div class="a1">${M.verdict(p.sc.s)} · ${p.sc.s}/99</div><h4>${esc(tex(p.title))}</h4>
     <div class="a2">${esc(prettyId(p))} · ${esc(p.cat || "")} · ${day(p.t)}</div>
     <div class="a3"><div>Target<b>${esc(p.sc.top || "—")}</b></div><div>BTC at posting<b>${usd(b.at)}</b></div><div>AI threat level<b>${M.threat(p.sc).level}</b></div></div>
     <div class="a4">${esc(siteUrl().replace(/^https:\/\//, ""))}/?p=${esc(p.id)}</div></div>`;

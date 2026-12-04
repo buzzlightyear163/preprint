@@ -2,14 +2,17 @@
 
 const UA = "PREPRINT research wire (preprint.fun)";
 
-async function getText(url, ms = 9000, accept = "*/*") {
+async function getText(url, ms = 9000, accept = "*/*", trace) {
   const c = new AbortController();
   const t = setTimeout(() => c.abort(), ms);
+  const host = (url.match(/^https?:\/\/([^/]+)/) || [])[1] || url;
   try {
-    const r = await fetch(url, { signal: c.signal, headers: { accept, "user-agent": UA } });
+    const r = await fetch(url, { signal: c.signal, redirect: "follow", headers: { accept, "user-agent": UA } });
+    if (trace) trace.push(`${host} ${r.status}`);
     if (!r.ok) return null;
     return await r.text();
   } catch (e) {
+    if (trace) trace.push(`${host} ${e && e.name === "AbortError" ? "timeout" : "error"}`);
     return null;
   } finally {
     clearTimeout(t);

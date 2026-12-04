@@ -33,7 +33,7 @@ async function arxiv(id, trace) {
     const meta = metaTags(html);
     const t2 = meta("citation_title")[0];
     if (!t2) return null;
-    const date = meta("citation_online_date")[0] || meta("citation_date")[0];
+    const date = meta("citation_date")[0] || meta("citation_online_date")[0];
     const prim = strip((html.match(/primary-subject[^>]*>([^<]+)</) || [])[1] || "");
     return {
       id, src: "arXiv", cat: (prim.match(/\(([^)]+)\)/) || [])[1] || "",

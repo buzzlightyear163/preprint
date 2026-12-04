@@ -561,7 +561,7 @@ const PINNED = [
 /* Market events drawn on the figure (not papers). */
 const EVENTS = [
   { t:"2026-11-30T18:00:00Z", label:"Rumors of the papers · BTC < $58k" },
-  { t:"2026-12-02T16:00:00Z", label:"NSA + 8 tech giants: migrate now" },
+  { t:"2026-12-02T16:00:00Z", label:"NSA + big tech: migrate now" },
 ];
 
 /* Earlier papers kept on the figure after they leave the live feeds. */
@@ -734,8 +734,9 @@ function drawChart() {
   const pm = [];
   papers.forEach((p) => {
     const t = Date.parse(p.t) / 1000, g = pm[pm.length - 1];
-    if (g && (t - g.t) / (t1 - t0) * W < 18) { g.ids.push(p.id); g.fns.push(S.fn[p.id]); if (p.sc.s > g.s) { g.s = p.sc.s; g.id = p.id; } g.n++; return; }
-    pm.push({ t, k: "p", id: p.id, ids: [p.id], fns: [S.fn[p.id]], s: p.sc.s, n: 1, base: p.pinned ? `${p.src} · ${p.papers || 1} papers` : `${p.src} ${p.id}` });
+    const base = p.pinned ? `${p.src} · ${p.papers || 1} papers` : `${p.src} ${p.id}`;
+    if (g && (t - g.t) / (t1 - t0) * W < 18) { g.ids.push(p.id); g.fns.push(S.fn[p.id]); if (p.sc.s > g.s) { g.s = p.sc.s; g.id = p.id; g.base = base; } g.n++; return; }
+    pm.push({ t, k: "p", id: p.id, ids: [p.id], fns: [S.fn[p.id]], s: p.sc.s, n: 1, base });
   });
   pm.forEach((g) => { g.fn = g.fns.length > 2 ? `${g.fns[0]}–${g.fns[g.fns.length - 1]}` : g.fns.join("·"); g.label = g.n > 1 ? `${g.base} +${g.n - 1}` : g.base; });
   const marks = [
@@ -743,7 +744,7 @@ function drawChart() {
     ...(W < 600 ? [] : EVENTS.map((e) => ({ t: Date.parse(e.t) / 1000, k: "e", label: e.label }))),
   ].filter((m) => m.t >= t0 && m.t <= t1).sort((a, b) => a.t - b.t);
 
-  const ROWS = 4, TOP = 12, T = TOP + ROWS * 22 + 8;
+  const ROWS = 5, TOP = 10, T = TOP + ROWS * 21 + 8;
   const X = (t) => L + ((t - t0) / (t1 - t0)) * (W - L - R), Y = (v) => T + (1 - (v - ymin) / (ymax - ymin)) * (H - T - B);
   let s = "";
   const lastV = d[d.length - 1][1];
@@ -773,11 +774,14 @@ function drawChart() {
     m.x0 = m.x + m.w > W - R ? m.x - m.w + 4 : m.x - 4;
     if (m.x0 < 0) m.x0 = 0;
     let r = rows.findIndex((row) => row.every(([a, b]) => m.x0 > b + 8 || m.x0 + m.w < a - 8));
-    if (r < 0) r = ROWS - 1;
+    if (r < 0) { // no free row: take the one with the least overlap
+      const ov = rows.map((row) => row.reduce((acc, [a, b]) => acc + Math.max(0, Math.min(b, m.x0 + m.w) - Math.max(a, m.x0)), 0));
+      r = ov.indexOf(Math.min(...ov));
+    }
     rows[r].push([m.x0, m.x0 + m.w]); m.r = r;
   });
-  marks.forEach((m) => {
-    const ly = TOP + m.r * 22, col = m.k === "p" ? c.acc : c.ev;
+  marks.sort((a, b) => (a.k === "e" ? -1 : 0) - (b.k === "e" ? -1 : 0)).forEach((m) => {
+    const ly = TOP + m.r * 21, col = m.k === "p" ? c.acc : c.ev;
     s += `<line x1="${m.x}" x2="${m.x}" y1="${ly + 18}" y2="${m.y}" stroke="${col}" stroke-opacity=".6" stroke-dasharray="2 3"/>`;
     if (m.k === "p") {
       s += `<g class="hit" data-id="${esc(m.id)}"><circle cx="${m.x}" cy="${m.y}" r="4.5" fill="${c.acc}" stroke="${c.bg}" stroke-width="2"/>

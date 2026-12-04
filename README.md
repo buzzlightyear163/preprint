@@ -32,7 +32,7 @@ Märkt som beta/next på sajten:
 const CONFIG = {
   ca: "",                // $PREPRINT mint (slutar på "pump")
   x: "https://x.com/",   // t.ex. https://x.com/PreprintWire
-  site: "preprint.fun",  // skrivs på delningskorten och i delningslänkar
+  site: "",              // "preprint.fun" när domänen är kopplad. Tom = adressen besökaren är på
   dexscreener: "",       // valfritt
   theme: "paper",        // "paper" (ljus) eller "ink" (mörk)
 };

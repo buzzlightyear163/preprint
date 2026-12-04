@@ -1,0 +1,993 @@
+<!doctype html>
+<html lang="en" data-theme="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PREPRINT · Read the paper before the market does.</title>
+<meta name="description" content="PREPRINT reads every new paper on arXiv and IACR ePrint and scores it for one thing: can it move crypto.">
+<meta property="og:title" content="PREPRINT · Read the paper before the market does.">
+<meta property="og:description" content="A live wire of new cryptanalysis papers, scored for market risk, with BTC marked against every one.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="PREPRINT · Read the paper before the market does.">
+<meta name="twitter:image" content="/og.png">
+<meta name="theme-color" content="#f3eee4">
+<link rel="icon" type="image/png" href="/fav.png">
+<link rel="apple-touch-icon" href="/fav.png">
+<link rel="preload" href="/fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Newsreader";src:url(/fonts/newsreader-latin-opsz-normal.woff2) format("woff2");font-weight:200 800;font-style:normal;font-display:swap}
+@font-face{font-family:"Newsreader";src:url(/fonts/newsreader-latin-opsz-italic.woff2) format("woff2");font-weight:200 800;font-style:italic;font-display:swap}
+@font-face{font-family:"Plex Mono";src:url(/fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Plex Mono";src:url(/fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Plex Sans";src:url(/fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Plex Sans";src:url(/fonts/ibm-plex-sans-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Plex Sans";src:url(/fonts/ibm-plex-sans-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+
+:root{
+  --bg:#0d0c0b; --panel:#141311; --inset:#1a1816; --line:#2a2622; --line2:#3a352f;
+  --text:#f1ebe1; --soft:#cfc7ba; --mute:#8e867a; --dim:#5d564e;
+  --acc:#f2552c; --acc-ink:#1c0b05; --acc-soft:rgba(242,85,44,.13); --acc-line:rgba(242,85,44,.45);
+  --up:#9cc7a0; --dn:#f2552c; --mark:#f6a185;
+  --serif:"Newsreader",ui-serif,Georgia,serif;
+  --sans:"Plex Sans",ui-sans-serif,system-ui,sans-serif;
+  --mono:"Plex Mono",ui-monospace,Menlo,monospace;
+  --ch-grid:#221f1c;--ch-axis:#5d564e;--ch-tick:#3a352f;--ch-line:#f1ebe1;--ch-acc:#f2552c;--ch-bg:#0d0c0b;--ch-tag:#1c1210;--ch-tagline:rgba(242,85,44,.5);--ch-num:#1c0b05;--ch-ev:#8e867a;--ch-evtext:#cfc7ba;--ch-evline:#2a2622;--ch-pricetext:#0d0c0b;
+  color-scheme:dark;
+}
+html[data-theme=paper]{
+  --bg:#f3eee4; --panel:#fbf8f1; --inset:#e9e2d4; --line:#dcd3c4; --line2:#c6bcab;
+  --text:#17140f; --soft:#3b352d; --mute:#776d60; --dim:#a39989;
+  --acc:#d63f1b; --acc-ink:#fff6f1; --acc-soft:rgba(214,63,27,.1); --acc-line:rgba(214,63,27,.4);
+  --up:#3d7a48; --dn:#d63f1b; --mark:#a8300f;
+  --ch-grid:#e2d9ca;--ch-axis:#968b7c;--ch-tick:#c6bcab;--ch-line:#17140f;--ch-acc:#d63f1b;--ch-bg:#f3eee4;--ch-tag:#fff4ee;--ch-tagline:rgba(214,63,27,.45);--ch-num:#fff6f1;--ch-ev:#968b7c;--ch-evtext:#3b352d;--ch-evline:#d4cab9;--ch-pricetext:#f3eee4;
+  color-scheme:light;
+}
+/* the dark wire panel inside the paper */
+html[data-theme=paper] .dark{--panel:#151311;--inset:#24201c;--line:#2b2723;--line2:#3a352f;--text:#f1ebe1;--soft:#cfc7ba;--mute:#8e867a;--dim:#5d564e;--acc:#f2552c;--acc-ink:#1c0b05;--acc-soft:rgba(242,85,44,.13);--acc-line:rgba(242,85,44,.45);--up:#9cc7a0;--dn:#f2552c;--mark:#f6a185;color:var(--text)}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+[id]{scroll-margin-top:76px}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.mono{font-family:var(--mono)}
+.wrap{max-width:1248px;margin:0 auto;padding:0 32px}
+.up{color:var(--up)} .dn{color:var(--dn)} .nil{color:var(--dim)}
+.beta{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);border:1px dashed var(--line2);border-radius:4px;padding:1px 6px;white-space:nowrap}
+.next{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);border:1px solid var(--acc-line);border-radius:4px;padding:1px 6px;white-space:nowrap}
+
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{height:58px;display:flex;align-items:center;gap:34px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:600;font-size:13px;letter-spacing:.22em}
+.mk{width:26px;height:26px;border-radius:6px;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;flex:none}
+html[data-theme=paper] .mk{color:#17140f}
+.nav{display:flex;gap:24px;font-size:13.5px}
+.nav a{color:var(--mute)} .nav a:hover{color:var(--text)}
+.top-r{margin-left:auto;display:flex;align-items:center;gap:14px}
+.lamp{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11.5px;color:var(--mute);letter-spacing:.02em;white-space:nowrap}
+.lamp i{width:7px;height:7px;border-radius:50%;background:var(--dim);box-shadow:0 0 0 3px color-mix(in srgb,var(--dim) 18%,transparent)}
+.lamp.live i{background:#3fa35a;box-shadow:0 0 0 3px rgba(63,163,90,.18);animation:blink 2.4s infinite}
+.lamp.part i{background:#d9a23a;box-shadow:0 0 0 3px rgba(217,162,58,.18)}
+@keyframes blink{50%{opacity:.35}}
+.ca{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 11px;border:1px solid var(--line);border-radius:8px;background:none;font-family:var(--mono);font-size:11.5px;color:var(--mute);white-space:nowrap}
+.ca b{color:var(--text);font-weight:500}
+.buy{height:34px;display:inline-flex;align-items:center;padding:0 15px;border-radius:8px;background:var(--text);color:var(--bg);font-weight:600;font-size:13px;white-space:nowrap}
+.buy:hover{opacity:.88}
+
+/* ---------- hero ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6.2fr);gap:56px;padding-top:44px;padding-bottom:48px;align-items:start}
+.issue{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0}
+.rule2{height:4px;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);margin:10px 0 30px}
+h1{font-family:var(--serif);font-weight:440;font-size:66px;line-height:1;letter-spacing:-.025em;margin:0;font-variation-settings:"opsz" 72;text-wrap:balance}
+h1 em{font-style:italic;color:var(--acc);font-weight:400}
+.sub{font-size:16.5px;line-height:1.6;color:var(--soft);margin:24px 0 0;max-width:520px}
+.sub b{color:var(--text);font-weight:500}
+
+.check{margin-top:30px;display:flex;align-items:center;height:58px;border:1px solid var(--line2);border-radius:12px;background:var(--panel);padding:6px 6px 6px 16px;gap:12px}
+.check:focus-within{border-color:var(--mute)}
+.check .pfx{font-family:var(--mono);font-size:11px;color:var(--mute);letter-spacing:.06em;text-transform:uppercase;padding-right:12px;border-right:1px solid var(--line);white-space:nowrap}
+.check input{flex:1;min-width:0;background:none;border:0;outline:0;font-family:var(--mono);font-size:14px;color:var(--text)}
+.check input::placeholder{color:var(--dim)}
+.check button{height:100%;padding:0 20px;border:0;border-radius:8px;background:var(--acc);color:var(--acc-ink);font-weight:600;font-size:14px;white-space:nowrap}
+.check button:hover{filter:brightness(1.06)}
+.check button:disabled{opacity:.6}
+.status{margin:12px 0 0;font-family:var(--mono);font-size:12px;color:var(--mute);display:flex;align-items:center;gap:8px}
+.status.err{color:var(--dn)}
+.spin{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--line2);border-top-color:var(--acc);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.try{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.try>span{font-family:var(--mono);font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;margin-right:4px}
+.chip{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 11px;border:1px solid var(--line);border-radius:999px;background:none;font-size:12.5px;color:var(--soft)}
+.chip:hover{border-color:var(--line2);color:var(--text)}
+.chip .s{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--acc)}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:34px 0 0;border-top:1px solid var(--line)}
+.stats div{padding:14px 0 0}
+.stats div+div{padding-left:18px;border-left:1px solid var(--line)}
+.stats div:not(:last-child){padding-right:18px}
+.stats dt{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.stats dd{margin:6px 0 0;font-family:var(--mono);font-size:22px;font-weight:500;letter-spacing:-.01em;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
+.stats dd small{font-size:11.5px;font-weight:400}
+.stats dd .soft{font-size:13px;color:var(--dim);font-weight:400}
+
+/* ---------- the wire ---------- */
+.wire{border:1px solid var(--line);border-radius:14px;background:var(--panel);display:flex;flex-direction:column;overflow:hidden;max-height:742px}
+html[data-theme=paper] .wire{border-color:#151311;box-shadow:0 40px 70px -40px rgba(60,35,15,.45)}
+.wire-h{display:flex;align-items:center;gap:18px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.wire-h .t{font-family:var(--serif);font-style:italic;font-size:21px;font-weight:450;letter-spacing:-.01em;white-space:nowrap}
+.tabs{display:flex;gap:2px;font-size:12.5px}
+.tabs button{border:0;background:none;padding:5px 9px;border-radius:6px;color:var(--mute);white-space:nowrap}
+.tabs button.on{background:var(--inset);color:var(--text)}
+.tabs button .n{font-family:var(--mono);font-size:10.5px;color:var(--dim);margin-left:4px}
+.wire-h .upd{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--dim);white-space:nowrap}
+.rows{list-style:none;margin:0;padding:0;flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+.row{display:grid;grid-template-columns:48px minmax(0,1fr) 78px;gap:16px;align-items:center;padding:13px 18px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .15s}
+.row:hover{background:color-mix(in srgb,var(--inset) 55%,transparent)}
+.row.sel{background:var(--inset)}
+.row:last-child{border-bottom:0}
+.empty{padding:40px 18px;text-align:center;color:var(--mute);font-family:var(--serif);font-style:italic;font-size:16px}
+.sc{width:48px;height:48px;border-radius:9px;display:grid;place-items:center;font-family:var(--mono);font-size:19px;font-weight:500;border:1px solid var(--line2);color:var(--mute)}
+.sc.mid{border-color:var(--acc-line);color:var(--mark)}
+.sc.hi{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.ti{min-width:0}
+.ti h3{margin:0;font-family:var(--serif);font-weight:460;font-size:16.5px;line-height:1.28;letter-spacing:-.005em;color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-variation-settings:"opsz" 16}
+.ti h3 sup{font-family:var(--mono);font-size:10.5px;color:var(--acc);margin-left:4px;font-weight:500;vertical-align:5px;line-height:0}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px;font-family:var(--mono);font-size:11px;color:var(--mute)}
+.meta .src{color:var(--soft)}
+.meta .pin{color:var(--acc);border:1px solid var(--acc-line);border-radius:4px;padding:0 5px;font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+.kw{display:inline-flex;gap:5px;flex-wrap:wrap}
+.kw mark{background:var(--acc-soft);color:var(--mark);border-radius:3px;padding:0 5px;font-size:10.5px}
+.kw mark.lo{background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--mute)}
+.mv{text-align:right;font-family:var(--mono)}
+.mv b{display:block;font-size:14px;font-weight:500}
+.mv span{font-size:10px;color:var(--dim);letter-spacing:.04em;text-transform:uppercase}
+.wire-f{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 18px;border-top:1px solid var(--line);font-size:11.5px;color:var(--mute);background:color-mix(in srgb,var(--panel) 80%,#000)}
+
+/* ---------- report ---------- */
+.result{padding-bottom:64px}
+.res-h{display:flex;align-items:baseline;gap:16px;padding-bottom:12px;border-bottom:1px solid var(--text)}
+.no{font-family:var(--mono);font-size:11px;color:var(--acc);letter-spacing:.08em;text-transform:uppercase}
+.res-h .mono{font-size:12px;color:var(--mute)}
+.res-h button{margin-left:auto;border:1px solid var(--line);background:none;border-radius:7px;padding:4px 10px;font-size:12px;color:var(--mute)}
+.res-h button:hover{color:var(--text)}
+.res{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:48px;padding-top:28px}
+.r-meta{margin:0;font-size:12px;color:var(--mute);letter-spacing:.02em}
+.r-meta b{color:var(--text);font-weight:500}
+.abs h2{font-family:var(--serif);font-weight:460;font-size:36px;line-height:1.12;letter-spacing:-.018em;margin:12px 0 0;font-variation-settings:"opsz" 48;text-wrap:balance}
+.r-auth{margin:12px 0 0;font-size:14px;color:var(--soft)}
+.r-abs{margin-top:22px;padding-top:18px;border-top:1px solid var(--line);display:grid;grid-template-columns:90px 1fr;gap:18px}
+.r-abs .lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding-top:4px}
+.r-abs p{margin:0;font-family:var(--serif);font-size:17px;line-height:1.6;color:var(--soft);font-variation-settings:"opsz" 16}
+.r-abs mark{background:var(--acc-soft);color:var(--text);border-bottom:1.5px solid var(--acc);padding:0 1px}
+.r-link{display:inline-flex;margin:20px 0 0 108px;font-family:var(--mono);font-size:12.5px;color:var(--acc);border-bottom:1px solid var(--acc-line)}
+.verdict{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:22px}
+.v-top{display:flex;align-items:center;gap:18px}
+.v-score{width:96px;height:96px;border-radius:14px;display:grid;place-items:center;font-family:var(--mono);font-size:44px;font-weight:500;border:1.5px solid var(--line2);color:var(--mute);flex:none}
+.v-score.mid{border-color:var(--acc);color:var(--acc)}
+.v-score.hi{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.v-band{font-family:var(--mono);font-size:20px;font-weight:500;letter-spacing:.08em}
+.v-sub{font-size:12.5px;color:var(--mute);margin-top:2px}
+.v-parts{margin-top:22px;display:grid;gap:10px}
+.vp{display:grid;grid-template-columns:64px 1fr 52px;align-items:center;gap:12px;font-family:var(--mono);font-size:12px;color:var(--mute)}
+.vp i{height:6px;border-radius:3px;background:var(--inset);overflow:hidden;display:block}
+.vp i b{display:block;height:100%;background:var(--acc);border-radius:3px}
+.vp em{font-style:normal;text-align:right;color:var(--text)}
+.v-btc{display:grid;grid-template-columns:repeat(3,1fr);margin:22px 0 0;border-top:1px solid var(--line)}
+.v-btc div{padding:12px 0 0}
+.v-btc div+div{padding-left:12px;border-left:1px solid var(--line)}
+.v-btc dt{font-family:var(--mono);font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}
+.v-btc dd{margin:5px 0 0;font-family:var(--mono);font-size:17px;font-weight:500}
+.v-ai{margin-top:20px;padding:14px 16px;border-radius:10px;background:var(--inset)}
+.v-ai-h{display:flex;align-items:center;justify-content:space-between;font-family:var(--mono);font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}
+.v-ai b{display:block;margin-top:6px;font-family:var(--mono);font-size:16px;font-weight:500;letter-spacing:.06em;color:var(--acc)}
+.v-ai p{margin:6px 0 0;font-family:var(--serif);font-style:italic;font-size:15.5px;line-height:1.45;color:var(--soft)}
+.share{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:48px;margin-top:36px;padding-top:24px;border-top:1px solid var(--line);align-items:center}
+.share canvas{width:100%;height:auto;border-radius:10px;border:1px solid var(--line);display:block;box-shadow:0 24px 50px -30px rgba(60,35,15,.4)}
+.share h3{margin:0;font-family:var(--serif);font-weight:460;font-size:26px;letter-spacing:-.01em}
+.share p{margin:8px 0 0;color:var(--soft);font-size:14.5px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{height:40px;display:inline-flex;align-items:center;gap:8px;padding:0 16px;border-radius:9px;border:1px solid var(--line2);background:none;font-weight:500;font-size:13.5px;color:var(--text)}
+.btn:hover{border-color:var(--mute)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn.ink{background:var(--text);border-color:var(--text);color:var(--bg)}
+.btn[aria-disabled=true]{opacity:.55;pointer-events:none}
+
+/* ---------- figure ---------- */
+.fig{padding-bottom:72px}
+.fig-h{display:flex;align-items:baseline;gap:18px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.fig-h h2{margin:0;font-family:var(--serif);font-weight:450;font-size:24px;letter-spacing:-.01em}
+.fig-h .leg{margin-left:auto;display:flex;gap:18px;font-family:var(--mono);font-size:11px;color:var(--mute)}
+.leg i{display:inline-block;width:9px;height:9px;margin-right:6px;vertical-align:-1px}
+.leg .p i{border-radius:50%;background:var(--acc)} .leg .e i{background:var(--soft)} .leg .l i{height:2px;width:14px;background:var(--text);vertical-align:3px}
+.rng{display:flex;gap:2px;margin-left:6px}
+.rng button{border:0;background:none;padding:2px 8px;border-radius:5px;font-family:var(--mono);font-size:11px;color:var(--mute)}
+.rng button.on{background:var(--inset);color:var(--text)}
+#chart{display:block;width:100%;height:300px;margin-top:6px}
+#chart text{font-family:var(--mono)}
+#chart .hit{cursor:pointer}
+.cap{margin:10px 0 0;font-family:var(--serif);font-style:italic;font-size:14.5px;color:var(--mute);max-width:860px}
+.cap b{font-style:normal;font-weight:500;color:var(--soft)}
+
+/* ---------- sections ---------- */
+.sec{padding:72px 0;border-top:1px solid var(--line2)}
+.sec-h{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6.2fr);gap:56px;align-items:end}
+.sec-h h2{margin:8px 0 0;font-family:var(--serif);font-weight:440;font-size:46px;line-height:1.04;letter-spacing:-.022em;font-variation-settings:"opsz" 60;text-wrap:balance}
+.sec-h h2 em{font-style:italic;color:var(--acc)}
+.sec-h p{margin:0;font-size:16px;line-height:1.6;color:var(--soft);max-width:560px}
+.method{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:40px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+.mcol{padding:22px 22px 24px}
+.mcol+.mcol{border-left:1px solid var(--line)}
+.mcol h3{margin:0;display:flex;justify-content:space-between;align-items:baseline;font-family:var(--serif);font-weight:460;font-size:22px}
+.mcol h3 span{font-family:var(--mono);font-size:11px;color:var(--acc);letter-spacing:.06em;text-transform:uppercase}
+.mcol p{margin:6px 0 14px;color:var(--mute);font-size:13.5px}
+.mcol ul{list-style:none;margin:0;padding:0;font-family:var(--mono);font-size:12.5px}
+.mcol li{display:flex;justify-content:space-between;padding:6px 0;border-top:1px dashed var(--line)}
+.mcol li b{font-weight:500;color:var(--acc)}
+.formula{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;font-family:var(--mono);font-size:13px;color:var(--soft)}
+.formula code{font-family:var(--mono);background:var(--inset);padding:4px 10px;border-radius:6px;color:var(--text)}
+.formula .bd{display:inline-flex;align-items:center;gap:6px}
+.formula .bd i{width:12px;height:12px;border-radius:3px;display:inline-block;border:1px solid var(--line2)}
+.formula .bd i.hi{background:var(--acc);border-color:var(--acc)} .formula .bd i.mid{border-color:var(--acc)}
+.fine{margin-top:16px;font-family:var(--serif);font-style:italic;font-size:15px;color:var(--mute);max-width:820px}
+
+.desk{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6.2fr);gap:56px;margin-top:40px;align-items:start}
+.desk-l ol{list-style:none;margin:0;padding:0;counter-reset:s}
+.desk-l li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:10px;padding:14px 0;border-top:1px solid var(--line);font-size:15px;color:var(--soft)}
+.desk-l li::before{content:"0" counter(s);font-family:var(--mono);font-size:12px;color:var(--acc);padding-top:2px}
+.desk-l li b{color:var(--text);font-weight:500}
+.alert{border-radius:14px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
+html[data-theme=paper] .alert{border-color:#151311;box-shadow:0 40px 70px -40px rgba(60,35,15,.45)}
+.alert-h{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:11.5px;color:var(--mute)}
+.alert-h .mk{width:22px;height:22px;border-radius:5px}
+.alert-h b{color:var(--text);font-weight:500;font-family:var(--sans);font-size:13px}
+.alert-h .next{margin-left:auto}
+.alert-b{padding:16px 18px 18px;font-size:14.5px;line-height:1.55}
+.alert-b .a1{font-family:var(--mono);font-size:12.5px;color:var(--acc);letter-spacing:.04em}
+.alert-b h4{margin:8px 0 0;font-family:var(--serif);font-weight:460;font-size:20px;line-height:1.25}
+.alert-b .a2{margin-top:8px;font-family:var(--mono);font-size:12px;color:var(--mute)}
+.alert-b .a3{margin-top:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.alert-b .a3 div{background:var(--inset);border-radius:8px;padding:8px 10px;font-family:var(--mono);font-size:11px;color:var(--mute)}
+.alert-b .a3 div b{display:block;margin-top:2px;font-size:14px;color:var(--text);font-weight:500}
+.alert-b .a4{margin-top:12px;font-family:var(--mono);font-size:12px;color:var(--soft)}
+
+.tok{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6.2fr);gap:56px;margin-top:40px}
+.fees .bar{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:3px}
+.fees .bar i{display:block;height:100%}
+.fees ul{list-style:none;margin:18px 0 0;padding:0}
+.fees li{display:grid;grid-template-columns:56px 1fr;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.fees li b{font-family:var(--mono);font-size:22px;font-weight:500}
+.fees li strong{display:block;font-weight:500;font-size:15px}
+.fees li span{font-size:13.5px;color:var(--mute)}
+.cabox{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:22px}
+.cabox .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.cabox .v{margin-top:8px;display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:14px;word-break:break-all}
+.cabox .v button{flex:none;border:1px solid var(--line2);background:none;border-radius:7px;padding:4px 10px;font-size:12px;color:var(--mute)}
+.facts{margin:0 0 20px;border-top:1px solid var(--line)}
+.facts div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.facts dt{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.facts dd{margin:0;font-family:var(--mono);font-size:14px;font-weight:500}
+
+.faq{margin-top:36px;border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:18px 0;font-family:var(--serif);font-size:21px;font-weight:450;letter-spacing:-.01em}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-family:var(--mono);font-size:18px;color:var(--acc)}
+.faq details[open] summary::after{content:"−"}
+.faq details p{margin:0 0 20px;max-width:780px;color:var(--soft);font-size:15.5px;line-height:1.65}
+
+footer{border-top:1px solid var(--text);padding:28px 0 40px}
+.foot{display:flex;flex-wrap:wrap;align-items:center;gap:18px 30px;font-size:13px;color:var(--mute)}
+.foot .brand{color:var(--text)}
+.foot .tag{font-family:var(--serif);font-style:italic;font-size:16px;color:var(--soft)}
+.foot nav{margin-left:auto;display:flex;gap:20px}
+.foot nav a:hover{color:var(--text)}
+.fine2{margin-top:18px;font-size:12px;color:var(--dim);max-width:900px}
+
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--text);color:var(--bg);font-family:var(--mono);font-size:12.5px;padding:9px 14px;border-radius:8px;transition:.25s;z-index:50}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:1060px){
+  .hero,.sec-h,.desk,.tok,.res,.share{grid-template-columns:1fr;gap:32px}
+  .nav{display:none}
+  .wire{max-height:640px}
+  .method{grid-template-columns:1fr}
+  .mcol+.mcol{border-left:0;border-top:1px solid var(--line)}
+}
+@media (max-width:640px){
+  .wrap{padding:0 18px}
+  .top-in{gap:14px;height:54px}
+  .lamp span,.ca{display:none}
+  .buy{height:32px;padding:0 12px;font-size:12.5px}
+  .hero{display:flex;flex-direction:column;gap:0;padding-top:22px}
+  .lede{display:contents}
+  .issue{order:1}.rule2{order:2;margin:8px 0 20px}h1{order:3}.check{order:4}.status{order:5}.try{order:6}.wire{order:7;margin-top:22px}.sub{order:8}.stats{order:9}
+  h1{font-size:42px}
+  .sub{font-size:15px;margin-top:26px}
+  .check{margin-top:22px;height:52px}
+  .check .pfx{display:none}
+  .check button{padding:0 14px}
+  .wire{max-height:560px}
+  .wire-h{flex-wrap:wrap;gap:8px 14px;padding:12px 14px}
+  .wire-h .upd{display:none}
+  .tabs{order:3;width:100%;overflow-x:auto;scrollbar-width:none}
+  .row{grid-template-columns:40px minmax(0,1fr);gap:12px;padding:12px 14px}
+  .row .mv{display:none}
+  .sc{width:40px;height:40px;font-size:15px}
+  .ti h3{font-size:15.5px}
+  .wire-f{flex-direction:column;align-items:flex-start;gap:6px;padding:10px 14px}
+  .stats{margin-top:26px}
+  .stats dd{font-size:17px}
+  .stats div+div{padding-left:12px}.stats div:not(:last-child){padding-right:12px}
+  .fig-h{flex-wrap:wrap}
+  .fig-h .leg{display:none}
+  .rng{margin-left:auto}
+  #chart{height:250px}
+  .abs h2{font-size:28px}
+  .r-abs{grid-template-columns:1fr;gap:8px}
+  .r-link{margin-left:0}
+  .v-btc dd{font-size:15px}
+  .sec{padding:56px 0}
+  .sec-h h2{font-size:36px}
+  .alert-b .a3{grid-template-columns:1fr 1fr}
+  .foot nav{margin-left:0}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#">
+      <span class="mk"><svg width="16" height="16" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M13.6 2h4.8v7.2h7.6v4.4h-7.6v9.2L16 30l-2.4-7.2v-9.2H6V9.2h7.6z"/></svg></span>
+      PREPRINT
+    </a>
+    <nav class="nav">
+      <a href="#wire">Wire</a><a href="#figure">Figure</a><a href="#method">Method</a><a href="#alerts">Alerts</a><a href="#token">$PREPRINT</a><a href="#faq">FAQ</a>
+    </nav>
+    <div class="top-r">
+      <span class="lamp" id="lamp"><i></i><span>connecting</span></span>
+      <button class="ca" id="ca-top">CA <b>posted at launch</b></button>
+      <a class="buy" id="buy-top" href="#token">Buy $PREPRINT</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <div class="lede">
+      <p class="issue"><span id="issue">Vol. 1</span><span id="today"></span></p>
+      <div class="rule2"></div>
+      <h1>Read the paper <em>before</em> the market does.</h1>
+      <p class="sub">PREPRINT reads every new paper on <b>arXiv</b> (quant-ph, cs.CR) and the <b>IACR ePrint</b> archive the minute it lands, and scores it for one thing: can it move crypto. Shor shortcuts, attacks on secp256k1 and ed25519, cracks in ML-KEM and ML-DSA.</p>
+      <form class="check" id="form" autocomplete="off">
+        <span class="pfx">Paper</span>
+        <input id="q" placeholder="Paste a paper link or ID" spellcheck="false" aria-label="arXiv or ePrint link or ID">
+        <button type="submit" id="go">Score it</button>
+      </form>
+      <p class="status" id="status" hidden></p>
+      <div class="try" id="try"><span>Try</span></div>
+      <dl class="stats">
+        <div><dt>Papers scanned today</dt><dd id="st-today">—</dd></div>
+        <div><dt>Flagged this week</dt><dd id="st-flag">—</dd></div>
+        <div><dt>BTC / USD</dt><dd id="st-btc">—</dd></div>
+      </dl>
+    </div>
+
+    <aside class="wire dark" id="wire">
+      <div class="wire-h">
+        <span class="t">The Wire</span>
+        <div class="tabs" id="tabs"></div>
+        <span class="upd" id="upd"></span>
+      </div>
+      <ol class="rows" id="rows"></ol>
+      <div class="wire-f">
+        <span>Score: keyword model on title + abstract, 0–99. <span class="mono">70+</span> is flagged.</span>
+        <span class="beta">AI threat level · beta</span>
+      </div>
+    </aside>
+  </section>
+
+  <section class="result wrap" id="result" hidden>
+    <div class="res-h"><span class="no">Report</span><span class="mono" id="r-id"></span><button id="r-close" type="button">Close</button></div>
+    <div class="res">
+      <article class="abs">
+        <p class="r-meta mono" id="r-meta"></p>
+        <h2 id="r-title"></h2>
+        <p class="r-auth" id="r-auth"></p>
+        <div class="r-abs"><span class="lbl">Abstract</span><p id="r-abs"></p></div>
+        <a class="r-link" id="r-link" target="_blank" rel="noopener">Read the paper ↗</a>
+      </article>
+      <aside class="verdict">
+        <div class="v-top"><div class="v-score" id="v-score">–</div><div><div class="v-band" id="v-band"></div><div class="v-sub">PREPRINT score, 0–99</div></div></div>
+        <div class="v-parts" id="v-parts"></div>
+        <dl class="v-btc">
+          <div><dt>BTC at posting</dt><dd id="b-at">—</dd></div>
+          <div><dt>24 h after</dt><dd id="b-24">—</dd></div>
+          <div><dt>Since posted</dt><dd id="b-now">—</dd></div>
+        </dl>
+        <div class="v-ai"><div class="v-ai-h"><span>AI threat level</span><span class="beta">beta</span></div><b id="v-level"></b><p id="v-read"></p></div>
+      </aside>
+    </div>
+    <div class="share">
+      <canvas id="card" width="1200" height="630" aria-label="Share card"></canvas>
+      <div>
+        <h3>Post the report</h3>
+        <p>A 1200×630 card, sized for X. The link opens this exact report, so anyone can check the paper for themselves.</p>
+        <div class="btns">
+          <button class="btn pri" id="dl" type="button">Download card</button>
+          <a class="btn ink" id="post" target="_blank" rel="noopener">Post on X</a>
+          <button class="btn" id="copy" type="button">Copy link</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="fig wrap" id="figure">
+    <div class="fig-h">
+      <span class="no">Fig. 1</span>
+      <h2>BTC against the papers</h2>
+      <div class="leg"><span class="l"><i></i>BTC/USD</span><span class="p"><i></i>paper · score</span><span class="e"><i></i>event</span></div>
+      <div class="rng" id="rng"><button data-d="7">7D</button><button data-d="14" class="on">14D</button><button data-d="30">30D</button></div>
+    </div>
+    <svg id="chart" role="img" aria-label="BTC price with papers marked"></svg>
+    <p class="cap"><b>Fig. 1.</b> BTC/USD, <span id="cap-src">snapshot</span>. Each numbered marker is a paper scoring 40 or more, placed when it was posted, with its PREPRINT score. Squares are market events. Numbers match the footnotes on the wire; click a marker to open the report.</p>
+  </section>
+
+  <section class="sec" id="method">
+    <div class="wrap">
+      <div class="sec-h">
+        <div><span class="no">§1 · Method</span><h2>How a paper gets <em>its score.</em></h2></div>
+        <p>PREPRINT reads the title, abstract and keywords of every new paper and asks three questions. A word in the title counts in full; in the abstract it counts three quarters. The same model runs on the wire and on every paper you paste.</p>
+      </div>
+      <div class="method" id="mcols"></div>
+      <div class="formula">
+        <code>score = target + claim + market</code><span>capped at 99</span>
+        <span class="bd"><i class="hi"></i>70+ flagged</span><span class="bd"><i class="mid"></i>40–69 watch</span><span class="bd"><i></i>under 40 quiet</span>
+      </div>
+      <p class="fine">It's a keyword model, not a cryptographer. It tells you which paper to read first, not whether the paper is right. The AI threat level is in beta: today it's written from the score, a model that reads the full PDF comes next.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="alerts">
+    <div class="wrap">
+      <div class="sec-h">
+        <div><span class="no">§2 · Alerts</span><h2>The desk posts it <em>before the timeline does.</em></h2></div>
+        <p>When a paper scores 70 or more, the alert desk posts it to X and Telegram with the score, the line that matters and BTC at the minute of posting. The wire above is live today. The bot is next.</p>
+      </div>
+      <div class="desk">
+        <div class="desk-l">
+          <ol>
+            <li><span><b>A paper lands</b> in an arXiv mailing or on ePrint, or a lab drops one outside both.</span></li>
+            <li><span><b>The wire scores it</b> on target, claim and market, and marks it on Fig. 1.</span></li>
+            <li><span><b>70 or more</b> and the desk posts the alert with a card and the report link.</span></li>
+            <li><span><b>24 hours later</b> the desk posts what BTC did after it. <span class="next">next</span></span></li>
+          </ol>
+          <div class="btns">
+            <a class="btn" aria-disabled="true">X alerts <span class="next">next</span></a>
+            <a class="btn" aria-disabled="true">Telegram <span class="next">next</span></a>
+          </div>
+        </div>
+        <div class="alert dark" id="alert"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="token">
+    <div class="wrap">
+      <div class="sec-h">
+        <div><span class="no">§3 · Token</span><h2>$PREPRINT keeps <em>the wire running.</em></h2></div>
+        <p>The wire, the scores and the cards are free for everyone. Creator fees from $PREPRINT pay for the feeds and the alert desk, and most of every fee buys $PREPRINT back.</p>
+      </div>
+      <div class="tok">
+        <div>
+          <dl class="facts">
+            <div><dt>Ticker</dt><dd>$PREPRINT</dd></div>
+            <div><dt>Launch</dt><dd>pump.fun · Solana</dd></div>
+            <div><dt>Fees</dt><dd>Creator fees, see the split</dd></div>
+          </dl>
+          <div class="cabox">
+            <div class="k">Contract address · pump.fun</div>
+            <div class="v" id="ca-full"></div>
+            <div class="btns" id="tok-btns"></div>
+          </div>
+        </div>
+        <div class="fees" id="fees"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="faq">
+    <div class="wrap">
+      <div class="sec-h">
+        <div><span class="no">§4 · FAQ</span><h2>Questions, <em>answered plainly.</em></h2></div>
+        <p>What PREPRINT reads, what the score means, and what is live today.</p>
+      </div>
+      <div class="faq">
+        <details open><summary>What does PREPRINT read?</summary><p>Every new submission and cross-list in arXiv's quant-ph and cs.CR mailings, and every new paper on the IACR ePrint archive. Big releases that skip both, like Anthropic's lattice papers on 30 November, are pinned to the wire by hand.</p></details>
+        <details><summary>Why would a paper move BTC?</summary><p>Bitcoin and Solana wallets sign with elliptic curves. Research that makes breaking that math cheaper, with Shor's algorithm on a quantum computer or with a new classical trick, moves the Q-day clock, and the market trades the clock. At the end of November 2026, rumors about a set of lattice papers pushed BTC under $58,000 before anyone had read them.</p></details>
+        <details><summary>Is the score a cryptographer's verdict?</summary><p>No. It's a keyword model that reads the title, abstract and keywords. It tells you which paper deserves your attention first. Whether a result holds up is for the cryptographers, and the link to the full paper is on every report.</p></details>
+        <details><summary>What's live, and what's beta?</summary><p>Live: the wire, the scores, the BTC figure, the paper check and the share cards. Beta: the AI threat level, which today is written from the score. Next: the alert desk on X and Telegram, and the 24-hour chart after every big paper.</p></details>
+        <details><summary>Do I need a wallet?</summary><p>No. PREPRINT never asks for a wallet, a signature or a key. Paste a paper, read the report.</p></details>
+        <details><summary>Is this financial advice?</summary><p>No. PREPRINT shows what was published and what BTC did around it. A paper landing before a move doesn't mean it caused the move.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <a class="brand" href="#"><span class="mk"><svg width="16" height="16" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M13.6 2h4.8v7.2h7.6v4.4h-7.6v9.2L16 30l-2.4-7.2v-9.2H6V9.2h7.6z"/></svg></span>PREPRINT</a>
+      <span class="tag">Read the paper before the market does.</span>
+      <nav id="foot-links"></nav>
+    </div>
+    <p class="fine2">Data: arXiv, IACR Cryptology ePrint Archive, CoinGecko and Coinbase. Thank you to arXiv for use of its open access interoperability. Papers belong to their authors and are linked, not copied. Not financial advice.</p>
+  </div>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script src="/score.js"></script>
+<script>
+/* ===== Fill in at launch ===== */
+const CONFIG = {
+  ca: "",                       // $PREPRINT mint (pump.fun, ends with "pump"). Empty = "posted here and on X at launch"
+  x: "https://x.com/",          // project X account
+  site: "preprint.fun",         // printed on share cards and used in share links
+  dexscreener: "",              // optional
+  theme: "paper",               // "paper" (light) or "ink" (dark)
+};
+
+/* Where creator fees go. [percent, title, line] */
+const FEES = [
+  [70, "Buyback", "Every creator fee buys $PREPRINT back on the market."],
+  [20, "The wire and the alert desk", "Feeds, servers, and the X + Telegram bot."],
+  [10, "Development", "More sources next: NIST, lab blogs, conference talks."],
+];
+
+/* Papers pinned by hand: big releases that don't come through arXiv or ePrint. */
+const PINNED = [
+  { id:"anthropic-lattice", src:"Anthropic", cat:"lattice", t:"2026-12-01T01:00:00Z", papers:4,
+    title:"Galactic quasi-polynomial quantum algorithms for integral and module lattices",
+    abs:"Four papers from Anthropic. The headline result is a quantum algorithm for structured lattice problems behind ML-KEM and ML-DSA (Ring-LWE, module lattices), asymptotically faster than known methods. Anthropic says it is not practical at the parameter sizes in use today.",
+    url:"https://www.theblock.co/news/ecosystems/2026-12-01-a-complete-nothingburger-anthropic-releases-lattice-cryptography-research-says-findings-pose-no-practical-threat-today-448218" },
+];
+
+/* Market events drawn on the figure (not papers). */
+const EVENTS = [
+  { t:"2026-11-30T18:00:00Z", label:"Rumors of the papers · BTC < $58k" },
+  { t:"2026-12-02T16:00:00Z", label:"NSA + 8 tech giants: migrate now" },
+];
+
+/* Earlier papers kept on the figure after they leave the live feeds. */
+const ARCHIVE = [
+  { id:"2026/3020", src:"ePrint", cat:"Foundations", t:"2026-11-24T11:37:07Z",
+    title:"A Deterministic Subexponential-time Algorithm for the Discrete Logarithm Problem",
+    kw:"discrete logarithm problem, elliptic curves, finite fields, prime-order elliptic curves, p^{o(1)} time", url:"https://eprint.iacr.org/2026/3020" },
+  { id:"2026/3117", src:"ePrint", cat:"Attacks and cryptanalysis", t:"2026-11-29T20:25:09Z",
+    title:"The planted vector of the improved low-density lattice is almost never shortest above density 1/c₀′",
+    kw:"subset sum, knapsack lattice, shortest vector, low-density attack, second moment method", url:"https://eprint.iacr.org/2026/3117" },
+];
+
+/* Snapshot: real papers and real BTC, shown until the live wire answers. */
+const SNAP = {
+  at:"2026-12-03T12:00:00Z",
+  papers:[
+    { id:"2026/3117", src:"ePrint", cat:"Attacks and cryptanalysis", t:"2026-11-29T20:25:09Z",
+      title:"The planted vector of the improved low-density lattice is almost never shortest above density 1/c₀′",
+      kw:"subset sum, knapsack lattice, shortest vector, low-density attack, second moment method" },
+    { id:"2026/3108", src:"ePrint", cat:"Public-key cryptography", t:"2026-11-29T07:51:34Z",
+      title:"qt-KLPT²: Shorter Isogeny Chains in Dimension Two from Qlapoti-type Norm Equations", kw:"isogenies" },
+    { id:"2026/3107", src:"ePrint", cat:"Attacks and cryptanalysis", t:"2026-11-29T03:50:20Z",
+      title:"Cryptanalytic Extraction of a Single Full Transformer Block under Finite Precision", kw:"" },
+    { id:"2026/3103", src:"ePrint", cat:"Public-key cryptography", t:"2026-11-28T16:54:46Z",
+      title:"Generic Post-Quantum Anamorphic Signatures: Private, Broadcast, and Threshold Channels from Multi-Round Proofs", kw:"" },
+    { id:"2026/3020", src:"ePrint", cat:"Foundations", t:"2026-11-24T11:37:07Z",
+      title:"A Deterministic Subexponential-time Algorithm for the Discrete Logarithm Problem",
+      kw:"discrete logarithm problem, elliptic curves, finite fields, prime-order elliptic curves, p^{o(1)} time" },
+  ],
+  /* Coinbase BTC-USD 6h closes [unix s, close] */
+  btc:[[1795262400,59967.34],[1795284000,60086],[1795305600,58787.77],[1795327200,60958.4],[1795348800,60740.31],[1795370400,61163.01],[1795392000,61596.5],[1795413600,61348.06],[1795435200,61602.25],[1795456800,61189.97],[1795478400,60556.32],[1795500000,60346.68],[1795521600,60031.46],[1795543200,59740.87],[1795564800,59070.95],[1795586400,58552.9],[1795608000,59521.03],[1795629600,60383.51],[1795651200,60730.9],[1795672800,60635.55],[1795694400,60455.42],[1795716000,60495.57],[1795737600,61694.35],[1795759200,61574.15],[1795780800,59856.71],[1795802400,59858.49],[1795824000,59670.47],[1795845600,59176.49],[1795867200,59342.94],[1795888800,59315.85],[1795910400,59514.06],[1795932000,59028.52],[1795953600,59996.3],[1795975200,59938.8],[1795996800,60026.66],[1796018400,59295.34],[1796040000,58846.24],[1796061600,59539.5],[1796083200,60364.86],[1796104800,61153.93],[1796126400,60438.91],[1796148000,59626.54],[1796169600,59847.01],[1796191200,59955.42],[1796212800,59491.74],[1796234400,58856.59],[1796256000,56732.49],[1796277600,52782.83]],
+};
+
+const EXAMPLES = [
+  { q:"2603.28846", label:"Google · secp256k1" },
+  { q:"2026/1916", label:"IonQ · 20k qubits" },
+  { q:"2026/3020", label:"Discrete log" },
+];
+
+/* ===== helpers ===== */
+const M = window.PREPRINT_SCORE;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const fmt = (n) => Math.round(n).toLocaleString("en-US");
+const usd = (n) => n == null ? "—" : "$" + fmt(n);
+const pct = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x * 100).toFixed(1) + "%";
+const ago = (ms) => { const m = Math.max(1, Math.round(ms / 6e4)); if (m < 60) return m + "m"; const h = Math.round(m / 60); if (h < 48) return h + "h"; return Math.round(h / 24) + "d"; };
+const day = (t) => new Date(t).toLocaleDateString("en-GB", { day:"numeric", month:"short", year:"numeric", timeZone:"UTC" });
+const dayShort = (t) => new Date(t).toLocaleDateString("en-GB", { day:"numeric", month:"short", timeZone:"UTC" });
+const toast = (msg) => { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 1800); };
+const short = (s, n = 4) => s.length > n * 2 + 3 ? s.slice(0, n) + "…" + s.slice(-n) : s;
+const buyUrl = () => !CONFIG.ca ? "#token" : /pump$/.test(CONFIG.ca) ? `https://pump.fun/coin/${CONFIG.ca}` : `https://raydium.io/launchpad/token/?mint=${CONFIG.ca}`;
+const siteUrl = () => (CONFIG.site ? "https://" + CONFIG.site.replace(/^https?:\/\//, "") : location.origin);
+const prettyId = (p) => p.src === "arXiv" ? `arXiv:${p.id}` : p.src === "ePrint" ? `ePrint ${p.id}` : p.src;
+const issueNo = (d = new Date()) => Math.floor((Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - Date.UTC(d.getUTCFullYear(), 0, 0)) / 864e5);
+
+function parseId(raw) {
+  const s = String(raw || "").trim();
+  let m = s.match(/eprint\.iacr\.org\/(\d{4})\/(\d{3,5})/i) || s.match(/^(?:eprint\s*)?(\d{4})\/(\d{3,5})$/i);
+  if (m) return { src:"ePrint", id:`${m[1]}/${m[2]}` };
+  m = s.match(/(\d{4}\.\d{4,5})(v\d+)?/);
+  if (m) return { src:"arXiv", id:m[1] };
+  m = s.match(/([a-z-]+(?:\.[A-Z]{2})?\/\d{7})/);
+  if (m) return { src:"arXiv", id:m[1] };
+  return null;
+}
+
+/* BTC series [[unix s, close]] oldest first */
+function priceAt(b, t) { let p = null; for (const [ts, c] of b) { if (ts <= t) p = c; else break; } return p; }
+function inSeries(b, t) { return b.length && t >= b[0][0] && t <= b[b.length - 1][0]; }
+function btcFor(p, b) {
+  const t = Date.parse(p.t) / 1000, last = b[b.length - 1];
+  const at = inSeries(b, t) ? priceAt(b, t) : null;
+  const a24 = inSeries(b, t + 86400) ? priceAt(b, t + 86400) : null;
+  return { at, after24: a24, now: last ? last[1] : null };
+}
+
+/* ===== state ===== */
+const S = { papers: [], btc: SNAP.btc, btcSrc: "Coinbase snapshot", wireLive: false, btcLive: false, today: null, tab: "all", range: 14, fn: {}, open: null };
+const withScore = (p) => (p.sc ? p : { ...p, sc: M.score(p) });
+
+function setPapers(list, live) {
+  const pinned = PINNED.map((p) => ({ ...withScore(p), pinned: true }));
+  const ids = new Set(list.map((p) => p.id));
+  const extra = live ? [] : ARCHIVE.filter((p) => !ids.has(p.id)).map(withScore);
+  S.papers = [...pinned, ...[...list.map(withScore), ...extra].sort((a, b) => Date.parse(b.t) - Date.parse(a.t))];
+}
+
+/* ===== the wire ===== */
+function renderWire() {
+  const all = S.papers;
+  const flagged = all.filter((p) => p.sc.s >= 70);
+  const has = (p, c) => (p.cat || "").includes(c);
+  const tabs = [["all", "All", all.length], ["flag", "Flagged", flagged.length], ["quant-ph", "quant-ph", all.filter((p) => has(p, "quant-ph")).length], ["cs.CR", "cs.CR", all.filter((p) => has(p, "cs.CR")).length], ["ePrint", "ePrint", all.filter((p) => p.src === "ePrint").length]];
+  $("#tabs").innerHTML = tabs.map(([k, l, n]) => `<button class="${S.tab === k ? "on" : ""}" data-k="${k}">${l}<span class="n">${n}</span></button>`).join("");
+  let list = all;
+  if (S.tab === "flag") list = flagged;
+  else if (S.tab === "ePrint") list = all.filter((p) => p.src === "ePrint");
+  else if (S.tab !== "all") list = all.filter((p) => has(p, S.tab));
+  const now = Date.now();
+  $("#rows").innerHTML = list.length ? list.slice(0, 80).map((p) => {
+    const b = btcFor(p, S.btc);
+    const mv = b.at && b.after24 ? b.after24 / b.at - 1 : null;
+    const meta = p.pinned
+      ? `<span class="pin">pinned</span><span class="src">${esc(p.src)}</span><span>${p.papers || 1} papers · ${dayShort(p.t)}</span>`
+      : `<span class="src">${esc(p.src)} ${esc(p.id)}</span><span>${esc(p.cat)}</span><span>${ago(now - Date.parse(p.t))} ago</span>`;
+    const fn = S.fn[p.id];
+    return `<li class="row ${S.open === p.id ? "sel" : ""}" data-id="${esc(p.id)}">
+      <div class="sc ${M.band(p.sc.s)}">${p.sc.s}</div>
+      <div class="ti"><h3>${esc(p.title)}${fn ? `<sup>${fn}</sup>` : ""}</h3>
+        <div class="meta">${meta}<span class="kw">${p.sc.keys.map((k) => `<mark class="${p.sc.s < 40 ? "lo" : ""}">${esc(k)}</mark>`).join("")}</span></div></div>
+      <div class="mv">${mv == null ? `<b class="nil">—</b>` : `<b class="${mv >= 0 ? "up" : "dn"}">${pct(mv)}</b>`}<span>BTC 24h</span></div>
+    </li>`;
+  }).join("") : `<li class="empty">${S.tab === "flag" ? "Nothing flagged right now. That's a normal day." : "Nothing in this tab yet."}</li>`;
+  $("#upd").textContent = S.wireLive ? `updated ${new Date(S.wireAt || Date.now()).toLocaleTimeString("en-GB", { hour:"2-digit", minute:"2-digit" })}` : "snapshot";
+}
+
+function renderStats() {
+  const now = Date.now();
+  const wk = S.papers.filter((p) => p.sc.s >= 70 && now - Date.parse(p.t) < 7 * 864e5).length;
+  $("#st-flag").textContent = wk;
+  $("#st-today").innerHTML = S.today != null ? fmt(S.today) : `<span class="soft">live at launch</span>`;
+  const b = S.btc, last = b[b.length - 1];
+  if (last) {
+    const prev = priceAt(b, last[0] - 86400) || b[0][1];
+    $("#st-btc").innerHTML = `${fmt(last[1])}<small class="${last[1] >= prev ? "up" : "dn"}">${pct(last[1] / prev - 1)} 24h</small>`;
+  }
+}
+
+function renderLamp() {
+  const l = $("#lamp");
+  const both = S.wireLive && S.btcLive, any = S.wireLive || S.btcLive;
+  l.className = "lamp " + (both ? "live" : any ? "part" : "");
+  l.querySelector("span").textContent = both ? "live · arXiv · ePrint" : any ? (S.wireLive ? "live · BTC snapshot" : "BTC live · wire snapshot") : "preview · snapshot";
+}
+
+/* ===== figure ===== */
+function drawChart() {
+  const svg = $("#chart"), W = svg.clientWidth || 1184, H = svg.clientHeight || 300;
+  const all = S.btc, tEnd = all[all.length - 1][0];
+  let d = all.filter(([t]) => t >= tEnd - S.range * 86400);
+  if (d.length < 8) d = all;
+  const cs = getComputedStyle(document.documentElement), c = {};
+  ["grid","axis","tick","line","acc","bg","tag","tagline","num","ev","evtext","evline","pricetext"].forEach((k) => (c[k] = cs.getPropertyValue("--ch-" + k).trim()));
+  const R = W < 600 ? 44 : 62, B = 28, L = 0;
+  const t0 = d[0][0], t1 = d[d.length - 1][0];
+  const lo = Math.min(...d.map((x) => x[1])), hi = Math.max(...d.map((x) => x[1]));
+  const span = hi - lo || 1, pad = span * 0.08;
+  const stepGuess = span > 12000 ? 4000 : span > 6000 ? 2000 : span > 2500 ? 1000 : 500;
+  const ymin = Math.floor((lo - pad) / stepGuess) * stepGuess, ymax = Math.ceil((hi + pad) / stepGuess) * stepGuess;
+
+  // markers: papers 40+ (pinned, archive, live) and events, in range; keep the 7 strongest papers
+  const pool = new Map();
+  [...PINNED.map((p) => ({ ...withScore(p), pinned: true })), ...ARCHIVE.map(withScore), ...S.papers].forEach((p) => pool.set(p.id, p));
+  const papers = [...pool.values()].filter((p) => p.sc.s >= 40 && Date.parse(p.t) / 1000 >= t0 && Date.parse(p.t) / 1000 <= t1)
+    .sort((a, b) => b.sc.s - a.sc.s).slice(0, W < 600 ? 4 : 7).sort((a, b) => Date.parse(a.t) - Date.parse(b.t));
+  S.fn = {}; papers.forEach((p, i) => (S.fn[p.id] = String(i + 1)));
+  // papers posted at the same moment (one arXiv mailing) share one marker
+  const pm = [];
+  papers.forEach((p) => {
+    const t = Date.parse(p.t) / 1000, g = pm[pm.length - 1];
+    if (g && (t - g.t) / (t1 - t0) * W < 18) { g.ids.push(p.id); g.fns.push(S.fn[p.id]); if (p.sc.s > g.s) { g.s = p.sc.s; g.id = p.id; } g.n++; return; }
+    pm.push({ t, k: "p", id: p.id, ids: [p.id], fns: [S.fn[p.id]], s: p.sc.s, n: 1, base: p.pinned ? `${p.src} · ${p.papers || 1} papers` : `${p.src} ${p.id}` });
+  });
+  pm.forEach((g) => { g.fn = g.fns.length > 2 ? `${g.fns[0]}–${g.fns[g.fns.length - 1]}` : g.fns.join("·"); g.label = g.n > 1 ? `${g.base} +${g.n - 1}` : g.base; });
+  const marks = [
+    ...pm,
+    ...(W < 600 ? [] : EVENTS.map((e) => ({ t: Date.parse(e.t) / 1000, k: "e", label: e.label }))),
+  ].filter((m) => m.t >= t0 && m.t <= t1).sort((a, b) => a.t - b.t);
+
+  const ROWS = 4, TOP = 12, T = TOP + ROWS * 22 + 8;
+  const X = (t) => L + ((t - t0) / (t1 - t0)) * (W - L - R), Y = (v) => T + (1 - (v - ymin) / (ymax - ymin)) * (H - T - B);
+  let s = "";
+  const lastV = d[d.length - 1][1];
+  for (let v = ymin; v <= ymax; v += stepGuess) {
+    s += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${c.grid}"/>`;
+    if (Math.abs(Y(v) - Y(lastV)) > 14) s += `<text x="${W - R + 10}" y="${Y(v) + 4}" fill="${c.axis}" font-size="10.5">${(v / 1000).toFixed(stepGuess < 1000 ? 1 : 0)}k</text>`;
+  }
+  const dayStep = (t1 - t0) / 86400 > 20 ? 3 : 1;
+  const first = Math.ceil(t0 / 86400) * 86400;
+  for (let t = first, i = 0; t <= t1; t += 86400, i++) {
+    if (i % dayStep) continue;
+    const dd = new Date(t * 1000);
+    const lab = dd.getUTCDate() === 1 || t === first ? dd.toLocaleDateString("en-GB", { day:"numeric", month:"short", timeZone:"UTC" }) : dd.getUTCDate();
+    if (W < 600 && i % 2) continue;
+    s += `<line x1="${X(t)}" x2="${X(t)}" y1="${H - B}" y2="${H - B + 4}" stroke="${c.tick}"/><text x="${X(t)}" y="${H - 8}" fill="${c.axis}" font-size="10.5" text-anchor="middle">${lab}</text>`;
+  }
+  const pts = d.map(([t, v]) => `${X(t).toFixed(1)},${Y(v).toFixed(1)}`);
+  s += `<defs><linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${c.line}" stop-opacity=".07"/><stop offset="1" stop-color="${c.line}" stop-opacity="0"/></linearGradient></defs>`;
+  s += `<path d="M${pts[0]} L${pts.join(" L")} L${X(t1)},${H - B} L${X(t0)},${H - B}Z" fill="url(#ga)"/>`;
+  s += `<path d="M${pts.join(" L")}" fill="none" stroke="${c.line}" stroke-width="1.6" stroke-linejoin="round"/>`;
+
+  const rows = Array.from({ length: ROWS }, () => []);
+  marks.forEach((m) => {
+    m.x = X(m.t); m.y = Y(priceAt(d, m.t) || d[0][1]);
+    m.fw = m.k === "p" ? Math.max(18, 8 + m.fn.length * 6.4) : 0;
+    m.w = m.k === "p" ? m.fw + 26 + m.label.length * 6.35 + String(m.s).length * 6.4 : 16 + m.label.length * 6.05;
+    m.x0 = m.x + m.w > W - R ? m.x - m.w + 4 : m.x - 4;
+    if (m.x0 < 0) m.x0 = 0;
+    let r = rows.findIndex((row) => row.every(([a, b]) => m.x0 > b + 8 || m.x0 + m.w < a - 8));
+    if (r < 0) r = ROWS - 1;
+    rows[r].push([m.x0, m.x0 + m.w]); m.r = r;
+  });
+  marks.forEach((m) => {
+    const ly = TOP + m.r * 22, col = m.k === "p" ? c.acc : c.ev;
+    s += `<line x1="${m.x}" x2="${m.x}" y1="${ly + 18}" y2="${m.y}" stroke="${col}" stroke-opacity=".6" stroke-dasharray="2 3"/>`;
+    if (m.k === "p") {
+      s += `<g class="hit" data-id="${esc(m.id)}"><circle cx="${m.x}" cy="${m.y}" r="4.5" fill="${c.acc}" stroke="${c.bg}" stroke-width="2"/>
+        <g transform="translate(${m.x0},${ly})"><rect width="${m.w}" height="18" rx="4" fill="${c.tag}" stroke="${c.tagline}"/>
+        <rect width="${m.fw}" height="18" rx="4" fill="${c.acc}"/><text x="${m.fw / 2}" y="12.5" fill="${c.num}" font-size="10.5" font-weight="500" text-anchor="middle">${m.fn}</text>
+        <text x="${m.fw + 8}" y="12.5" fill="${c.line}" font-size="10.5">${esc(m.label)}</text>
+        <text x="${m.w - 8}" y="12.5" fill="${c.acc}" font-size="10.5" font-weight="500" text-anchor="end">${m.s}</text></g></g>`;
+    } else {
+      s += `<rect x="${m.x - 3.5}" y="${m.y - 3.5}" width="7" height="7" fill="${c.evtext}" stroke="${c.bg}" stroke-width="2"/>
+        <g transform="translate(${m.x0},${ly})"><rect width="${m.w}" height="18" rx="4" fill="${c.bg}" stroke="${c.evline}"/><text x="8" y="12.5" fill="${c.evtext}" font-size="10.5">${esc(m.label)}</text></g>`;
+    }
+  });
+  const lx = X(t1), ly = Y(lastV);
+  s += `<circle cx="${lx}" cy="${ly}" r="3" fill="${c.line}"/><rect x="${W - R + 4}" y="${ly - 9}" width="${R - 6}" height="18" rx="3" fill="${c.line}"/><text x="${W - R + 8}" y="${ly + 4}" fill="${c.pricetext}" font-size="10.5" font-weight="500">${(lastV / 1000).toFixed(1)}k</text>`;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.innerHTML = s;
+  $("#cap-src").textContent = `${S.btcSrc}, ${S.range} days`;
+}
+
+/* ===== report ===== */
+const HL = new RegExp(`(?:${[...M.TARGETS, ...M.CLAIMS, ...M.MARKET].map((x) => x[2].source).join("|")})[\\w-]*`, "gi");
+function highlight(text) { return esc(text).replace(HL, (m) => `<mark>${m}</mark>`); }
+
+async function openPaper(p, opts = {}) {
+  p = withScore(p);
+  S.open = p.id;
+  const sc = p.sc, th = M.threat(sc);
+  $("#result").hidden = false;
+  $("#r-id").textContent = prettyId(p);
+  $("#r-meta").innerHTML = `<b>${esc(p.pinned ? p.src : prettyId(p))}</b>${p.cat ? ` · ${esc(p.cat)}` : ""} · posted ${day(p.t)}${p.pinned ? " · pinned by hand" : ""}`;
+  $("#r-title").textContent = p.title;
+  $("#r-auth").textContent = p.authors || (p.pinned ? `${p.papers || 1} papers` : "");
+  $("#r-abs").innerHTML = p.abs ? highlight(p.abs) : `<span class="nil">The abstract loads when you open the paper with the check above.</span>`;
+  $("#r-link").href = p.url || "#";
+  $("#r-link").textContent = p.src === "arXiv" ? "Read it on arXiv ↗" : p.src === "ePrint" ? "Read it on ePrint ↗" : "Read the release ↗";
+  const vs = $("#v-score"); vs.className = "v-score " + M.band(sc.s); vs.textContent = sc.s;
+  $("#v-band").textContent = M.verdict(sc.s);
+  const part = (k, l, max) => `<div class="vp"><span>${l}</span><i><b style="width:${(sc.parts[k] / max) * 100}%"></b></i><em>${sc.parts[k]}/${max}</em></div>`;
+  $("#v-parts").innerHTML = part("target", "Target", 60) + part("claim", "Claim", 40) + part("market", "Market", 10);
+  $("#v-level").textContent = th.level;
+  $("#v-read").textContent = th.read;
+  const b = p.btc && p.btc.at ? p.btc : btcFor(p, S.btc);
+  paintBtc(b);
+  renderWire();
+  if (opts.scroll !== false) $("#result").scrollIntoView({ behavior: "smooth", block: "start" });
+  if (!p.pinned) { const u = new URL(location.href); u.searchParams.set("p", p.id); history.replaceState(null, "", u); }
+  await drawCard(p, b);
+  // older papers: ask the server for BTC at posting
+  if (!b.at && !p.pinned && !p.btc) {
+    const r = await fetchJSON(`/api/paper?id=${encodeURIComponent(p.id)}`);
+    if (r && r.btc && S.open === p.id) { p.btc = r.btc; if (!p.abs && r.abs) $("#r-abs").innerHTML = highlight(r.abs); paintBtc(r.btc); drawCard(p, r.btc); }
+  }
+}
+function paintBtc(b) {
+  $("#b-at").textContent = usd(b.at);
+  const a = b.at && b.after24 ? b.after24 / b.at - 1 : null, n = b.at && b.now ? b.now / b.at - 1 : null;
+  $("#b-24").innerHTML = a == null ? `<span class="nil">—</span>` : `<span class="${a >= 0 ? "up" : "dn"}">${pct(a)}</span>`;
+  $("#b-now").innerHTML = n == null ? `<span class="nil">—</span>` : `<span class="${n >= 0 ? "up" : "dn"}">${pct(n)}</span>`;
+}
+function reportUrl(p) { return p.pinned ? siteUrl() : `${siteUrl()}/?p=${encodeURIComponent(p.id)}`; }
+
+/* ===== share card 1200×630 ===== */
+async function drawCard(p, b) {
+  const cv = $("#card"), x = cv.getContext("2d");
+  try { await Promise.all(["500 48px Newsreader", "italic 400 22px Newsreader", "500 40px 'Plex Mono'", "400 16px 'Plex Mono'", "600 20px 'Plex Sans'"].map((f) => document.fonts.load(f))); } catch (e) {}
+  const P = { bg:"#f3eee4", ink:"#17140f", soft:"#3b352d", mute:"#776d60", line:"#c6bcab", acc:"#d63f1b", accInk:"#fff6f1", tint:"rgba(214,63,27,.1)", up:"#3d7a48" };
+  const sc = p.sc, band = M.band(sc.s);
+  x.fillStyle = P.bg; x.fillRect(0, 0, 1200, 630);
+  // header
+  x.fillStyle = P.acc; roundRect(x, 56, 44, 40, 40, 8); x.fill();
+  x.save(); x.translate(56 + 6, 44 + 6); x.scale(28 / 32, 28 / 32); x.fillStyle = P.ink; x.fill(new Path2D("M13.6 2h4.8v7.2h7.6v4.4h-7.6v9.2L16 30l-2.4-7.2v-9.2H6V9.2h7.6z")); x.restore();
+  x.fillStyle = P.ink; x.font = "600 19px 'Plex Sans'"; x.letterSpacing = "4px"; x.textBaseline = "middle"; x.fillText("PREPRINT", 112, 65); x.letterSpacing = "0px";
+  x.fillStyle = P.mute; x.font = "400 15px 'Plex Mono'"; x.textAlign = "right";
+  const nowD = new Date();
+  x.fillText(`VOL. 1 · NO. ${issueNo(nowD)} · ${nowD.toLocaleDateString("en-GB", { day:"numeric", month:"short", year:"numeric", timeZone:"UTC" }).toUpperCase()}`, 1144, 65);
+  x.textAlign = "left";
+  x.fillStyle = P.line; x.fillRect(56, 108, 1088, 1.5); x.fillRect(56, 113, 1088, 1.5);
+  // score block
+  if (band === "hi") { x.fillStyle = P.acc; roundRect(x, 56, 148, 232, 232, 18); x.fill(); }
+  else { x.strokeStyle = band === "mid" ? P.acc : P.line; x.lineWidth = 3; roundRect(x, 57.5, 149.5, 229, 229, 18); x.stroke(); }
+  x.fillStyle = band === "hi" ? P.accInk : band === "mid" ? P.acc : P.mute;
+  x.font = "500 120px 'Plex Mono'"; x.textAlign = "center"; x.textBaseline = "alphabetic"; x.fillText(String(sc.s), 172, 306);
+  x.font = "500 17px 'Plex Mono'"; x.letterSpacing = "3px"; x.fillText(M.verdict(sc.s), 172 + 2, 352); x.letterSpacing = "0px";
+  x.textAlign = "left";
+  x.fillStyle = P.mute; x.font = "400 14px 'Plex Mono'"; x.fillText("PREPRINT SCORE · 0–99", 56, 412);
+  // title block
+  const X0 = 328, Wt = 1144 - X0;
+  x.fillStyle = P.mute; x.font = "400 17px 'Plex Mono'";
+  x.fillText(`${p.pinned ? p.src.toUpperCase() + " · PINNED" : prettyId(p)}${p.cat && !p.pinned ? " · " + p.cat : ""} · ${day(p.t)}`.slice(0, 74), X0, 168);
+  x.fillStyle = P.ink; x.font = "500 46px Newsreader";
+  const lines = wrap(x, p.title, Wt, 3);
+  lines.forEach((l, i) => x.fillText(l, X0, 226 + i * 54));
+  let ky = 226 + lines.length * 54 + 4, kx = X0;
+  x.font = "400 16px 'Plex Mono'";
+  sc.keys.forEach((k) => { const w = x.measureText(k).width + 20; x.fillStyle = band === "lo" ? "rgba(23,20,15,.06)" : P.tint; roundRect(x, kx, ky - 4, w, 30, 5); x.fill(); x.fillStyle = band === "lo" ? P.mute : "#a8300f"; x.fillText(k, kx + 10, ky + 16); kx += w + 10; });
+  // bottom band
+  x.fillStyle = P.ink; x.fillRect(56, 462, 1088, 1.5);
+  const cols = [
+    ["BTC AT POSTING", b && b.at ? usd(b.at) : "—", P.ink],
+    ["BTC SINCE POSTED", b && b.at && b.now ? pct(b.now / b.at - 1) : "—", b && b.at && b.now ? (b.now >= b.at ? P.up : P.acc) : P.mute],
+    ["AI THREAT LEVEL · BETA", M.threat(sc).level, P.acc],
+  ];
+  cols.forEach(([k, v, col], i) => {
+    const cx = 56 + i * 372;
+    if (i) { x.fillStyle = P.line; x.fillRect(cx - 18, 480, 1, 78); }
+    x.fillStyle = P.mute; x.font = "400 14px 'Plex Mono'"; x.letterSpacing = "1.5px"; x.fillText(k, cx, 500); x.letterSpacing = "0px";
+    x.fillStyle = col; x.font = "500 36px 'Plex Mono'"; x.fillText(v, cx, 546);
+  });
+  // footer
+  x.fillStyle = P.mute; x.font = "400 15px 'Plex Mono'"; x.fillText(CONFIG.site || location.host, 56, 600);
+  x.fillStyle = P.soft; x.font = "italic 400 21px Newsreader"; x.textAlign = "right"; x.fillText("Read the paper before the market does.", 1144, 601); x.textAlign = "left";
+  // share links
+  const url = reportUrl(p);
+  const n = b && b.at && b.now ? ` BTC since posted: ${pct(b.now / b.at - 1)}.` : "";
+  const text = `${sc.s}/99 on PREPRINT, ${M.verdict(sc.s).toLowerCase()}.\n\n"${p.title.length > 140 ? p.title.slice(0, 137) + "…" : p.title}"${n}\n\n${url}`;
+  $("#post").href = `https://x.com/intent/post?text=${encodeURIComponent(text)}`;
+  $("#dl").onclick = () => cv.toBlob((bl) => { const a = document.createElement("a"); a.href = URL.createObjectURL(bl); a.download = `preprint-${String(p.id).replace(/[^\w.-]+/g, "-")}.png`; a.click(); });
+  $("#copy").onclick = () => { navigator.clipboard?.writeText(url); toast("Link copied"); };
+}
+function roundRect(x, X, Y, w, h, r) { x.beginPath(); x.roundRect(X, Y, w, h, r); }
+function wrap(x, text, w, max) {
+  const words = String(text).split(/\s+/), out = []; let line = "";
+  for (const wd of words) { const t = line ? line + " " + wd : wd; if (x.measureText(t).width > w && line) { out.push(line); line = wd; } else line = t; }
+  if (line) out.push(line);
+  if (out.length > max) { const keep = out.slice(0, max); let l = keep[max - 1]; while (x.measureText(l + "…").width > w && l.includes(" ")) l = l.slice(0, l.lastIndexOf(" ")); keep[max - 1] = l + "…"; return keep; }
+  return out;
+}
+
+/* ===== sections ===== */
+function renderMethod() {
+  const col = (title, cap, line, list, max) => `<div class="mcol"><h3>${title}<span>up to ${cap}</span></h3><p>${line}</p><ul>${list.slice(0, max).map(([k, w]) => `<li><span>${esc(k)}</span><b>${w}</b></li>`).join("")}</ul></div>`;
+  $("#mcols").innerHTML =
+    col("Target", 60, "What does it go after? The strongest hit counts, others add 30%.", M.TARGETS, 9) +
+    col("Claim", 40, "How strong is the result? Every hit adds up.", M.CLAIMS, 9) +
+    col("Market", 10, "Does it name the assets on the line?", [["Bitcoin, Ethereum, Solana", 10], ["blockchain, cryptocurrency", 10]], 2);
+}
+function renderAlert() {
+  const p = [...S.papers].filter((q) => !q.pinned).sort((a, b) => b.sc.s - a.sc.s)[0] || S.papers[0];
+  if (!p) return;
+  const b = btcFor(p, S.btc);
+  $("#alert").innerHTML = `<div class="alert-h"><span class="mk"><svg width="13" height="13" viewBox="0 0 32 32"><path fill="currentColor" d="M13.6 2h4.8v7.2h7.6v4.4h-7.6v9.2L16 30l-2.4-7.2v-9.2H6V9.2h7.6z"/></svg></span><b>PREPRINT desk</b><span>alert preview</span><span class="next">bot is next</span></div>
+    <div class="alert-b"><div class="a1">${M.verdict(p.sc.s)} · ${p.sc.s}/99</div><h4>${esc(p.title)}</h4>
+    <div class="a2">${esc(prettyId(p))} · ${esc(p.cat || "")} · ${day(p.t)}</div>
+    <div class="a3"><div>Target<b>${esc(p.sc.top || "—")}</b></div><div>BTC at posting<b>${usd(b.at)}</b></div><div>AI threat level<b>${M.threat(p.sc).level}</b></div></div>
+    <div class="a4">${esc(siteUrl().replace(/^https:\/\//, ""))}/?p=${esc(p.id)}</div></div>`;
+}
+function renderToken() {
+  $("#fees").innerHTML = `<div class="bar">${FEES.map(([v], i) => `<i style="width:${v}%;background:${["var(--acc)", "var(--text)", "var(--line2)"][i] || "var(--dim)"}"></i>`).join("")}</div>
+    <ul>${FEES.map(([v, t, l]) => `<li><b>${v}%</b><div><strong>${esc(t)}</strong><span>${esc(l)}</span></div></li>`).join("")}</ul>`;
+  const caHtml = CONFIG.ca ? `<span>${esc(CONFIG.ca)}</span><button type="button" id="ca-copy">Copy</button>` : `<span class="nil">posted here and on X at launch</span>`;
+  $("#ca-full").innerHTML = caHtml;
+  const btns = [[CONFIG.ca ? buyUrl() : "", "Buy on pump.fun", "pri"], [CONFIG.x, "Follow on X", "ink"], [CONFIG.dexscreener, "Dexscreener", ""]].filter(([u]) => u && u !== "https://x.com/");
+  $("#tok-btns").innerHTML = btns.map(([u, l, k]) => `<a class="btn ${k}" href="${esc(u)}" target="_blank" rel="noopener">${l}</a>`).join("") || `<a class="btn" aria-disabled="true">Buy on pump.fun <span class="next">at launch</span></a>`;
+  $("#foot-links").innerHTML = [[CONFIG.x !== "https://x.com/" && CONFIG.x, "X"], [CONFIG.ca && buyUrl(), "pump.fun"], [CONFIG.dexscreener, "Dexscreener"], ["#faq", "FAQ"]].filter(([u]) => u).map(([u, l]) => `<a href="${esc(u)}" ${u.startsWith("#") ? "" : 'target="_blank" rel="noopener"'}>${l}</a>`).join("");
+  const top = $("#ca-top");
+  if (CONFIG.ca) { top.innerHTML = `CA <b>${esc(short(CONFIG.ca))}</b>`; top.onclick = () => { navigator.clipboard?.writeText(CONFIG.ca); toast("CA copied"); }; }
+  $("#ca-copy") && ($("#ca-copy").onclick = () => { navigator.clipboard?.writeText(CONFIG.ca); toast("CA copied"); });
+  const buy = $("#buy-top"); buy.href = buyUrl(); if (CONFIG.ca) buy.target = "_blank";
+}
+
+function renderAll() { renderWire(); renderStats(); renderLamp(); drawChart(); renderWire(); renderAlert(); }
+
+/* ===== data ===== */
+async function fetchJSON(u, ms = 15000) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+  try { const r = await fetch(u, { signal: c.signal }); if (!r.ok) return null; return await r.json(); } catch (e) { return null; } finally { clearTimeout(t); }
+}
+async function loadWire() {
+  const w = await fetchJSON("/api/wire");
+  if (w && Array.isArray(w.papers) && w.papers.length) {
+    S.wireLive = true; S.wireAt = Date.parse(w.at); S.today = w.today ? w.today.total : null;
+    setPapers(w.papers, true);
+  }
+  renderAll();
+}
+async function loadBtc() {
+  let r = await fetchJSON("/api/btc?days=30");
+  if (!(r && r.prices && r.prices.length > 10)) {
+    const cg = await fetchJSON("https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=30");
+    if (cg && cg.prices) r = { src: "CoinGecko", prices: cg.prices.map(([ms, p]) => [Math.floor(ms / 1000), p]) };
+  }
+  if (r && r.prices && r.prices.length > 10) { S.btc = r.prices; S.btcSrc = r.src === "CoinGecko" ? "CoinGecko, hourly" : "Coinbase, 6-hour closes"; S.btcLive = true; }
+  renderAll();
+}
+
+/* ===== check ===== */
+async function check(raw) {
+  const st = $("#status"), q = parseId(raw);
+  st.hidden = false; st.className = "status";
+  if (!q) { st.className = "status err"; st.textContent = "That isn't an arXiv or ePrint link. Try 2603.28846 or 2026/3020."; return; }
+  $("#q").value = q.src === "arXiv" ? q.id : q.id;
+  st.innerHTML = `<span class="spin"></span> Reading ${q.src} ${esc(q.id)}…`;
+  $("#go").disabled = true;
+  const r = await fetchJSON(`/api/paper?id=${encodeURIComponent(q.id)}`, 20000);
+  $("#go").disabled = false;
+  if (r && r.title) { st.hidden = true; openPaper(r); return; }
+  const known = [...S.papers, ...ARCHIVE].find((p) => p.id === q.id);
+  if (known) { st.hidden = true; openPaper(known); return; }
+  st.className = "status err"; st.textContent = `${q.src} didn't answer for ${q.id}. Check the ID, or try again in a moment.`;
+}
+
+/* ===== events ===== */
+$("#form").addEventListener("submit", (e) => { e.preventDefault(); const v = $("#q").value.trim(); if (v) check(v); });
+$("#try").insertAdjacentHTML("beforeend", EXAMPLES.map((x) => `<button class="chip" type="button" data-q="${x.q}"><span class="s">${x.q}</span>${x.label}</button>`).join(""));
+$("#try").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) check(b.dataset.q); });
+$("#tabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.tab = b.dataset.k; renderWire(); });
+$("#rows").addEventListener("click", (e) => { const li = e.target.closest(".row"); if (!li) return; const p = S.papers.find((x) => x.id === li.dataset.id); if (p) openPaper(p); });
+$("#rng").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.range = +b.dataset.d; [...$("#rng").children].forEach((x) => x.classList.toggle("on", x === b)); drawChart(); renderWire(); });
+$("#chart").addEventListener("click", (e) => { const g = e.target.closest(".hit"); if (!g) return; const id = g.dataset.id; const p = [...S.papers, ...ARCHIVE, ...PINNED].find((x) => x.id === id); if (p) openPaper(PINNED.find((x) => x.id === id) ? { ...p, pinned: true } : p); });
+$("#r-close").addEventListener("click", () => { $("#result").hidden = true; S.open = null; renderWire(); const u = new URL(location.href); u.searchParams.delete("p"); history.replaceState(null, "", u); });
+let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(drawChart, 120); });
+
+/* ===== boot ===== */
+document.documentElement.dataset.theme = new URLSearchParams(location.search).get("theme") || CONFIG.theme;
+(() => { const n = new Date(); $("#issue").textContent = `Vol. 1 · No. ${issueNo(n)}`; $("#today").textContent = n.toLocaleDateString("en-GB", { weekday:"short", day:"numeric", month:"short", year:"numeric", timeZone:"UTC" }); })();
+setPapers(SNAP.papers, false);
+renderMethod(); renderToken(); renderAll();
+const deep = new URLSearchParams(location.search).get("p");
+Promise.all([loadWire(), loadBtc()]).then(() => { if (deep) check(deep); });
+setInterval(loadWire, 5 * 60e3);
+setInterval(loadBtc, 2 * 60e3);
+</script>
+</body>
+</html>

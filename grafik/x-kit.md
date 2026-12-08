@@ -31,7 +31,7 @@ The quantum crash didn't start on a chart. It started with a paper.
 
 Rumors of Anthropic's papers pushed BTC under $58k before they were out.
 
-PREPRINT is live: it scores every new crypto paper on arXiv and ePrint for one thing. Can it move the market?
+PREPRINT scores every new crypto paper on arXiv and ePrint for one thing: can it move the market?
 
 [länk]
 
@@ -58,7 +58,7 @@ Read the paper before the market does.
 
 Svar 1 – CA (direkt under):
 ```text
-CA: [CA]
+CA: HdguE2684MrVBrK5ojw8cJCB1p1AzXkLvPfyqsS6pump
 
 This is the only CA. It's also on the site.
 ```
@@ -71,7 +71,7 @@ Every new crypto paper, scored for one question: can it move the market?
 
 PREPRINT reads arXiv and ePrint live and marks the papers that matter on the BTC chart.
 
-CA: [CA]
+CA: HdguE2684MrVBrK5ojw8cJCB1p1AzXkLvPfyqsS6pump
 [länk]
 ```
 
@@ -105,4 +105,4 @@ Next on the list: the alert desk. When a paper scores 70 or more, it posts to X 
 Until then, the wire is open: [länk]
 ```
 
-Byt [länk] mot sajtens adress och [CA] mot CA:n. Dubbelkolla båda innan de postas.
+Byt [länk] mot sajtens adress och HdguE2684MrVBrK5ojw8cJCB1p1AzXkLvPfyqsS6pump mot CA:n. Dubbelkolla båda innan de postas.

@@ -1,7 +1,7 @@
 Kategori: Verktyg och checkers (5)
 Tagline: Read the paper before the market does.
 Plattform: pump.fun
-CA: (fylls i vid launch)   Domän: preprint.fun   X: @PreprintWire
+CA: HdguE2684MrVBrK5ojw8cJCB1p1AzXkLvPfyqsS6pump   Domän: preprint.fun   X: @PreprintWire
 
 # PREPRINT ($PREPRINT)
 

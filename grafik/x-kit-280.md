@@ -20,18 +20,17 @@ Every new cryptography paper, scored for market risk.
 ```
 
 ## Launch · bifoga grafik/launch.png
-Launch-inlägget (248/280), fäst det:
+Launch-inlägget (238/280), fäst det:
 ```text
 The quantum crash didn't start on a chart. It started with a paper.
 
-PREPRINT is live.
-Every new crypto paper on arXiv and ePrint, scored 0-99 for one thing: can it move the market? BTC sits right next to it.
+PREPRINT scores every new crypto paper on arXiv and ePrint 0-99 for one thing: can it move the market? BTC sits right next to it.
 
 Read it first: [länk]
 ```
 Svar 1, CA (93/280):
 ```text
-CA: [CA]
+CA: HdguE2684MrVBrK5ojw8cJCB1p1AzXkLvPfyqsS6pump
 
 This is the only CA. It's also on the site.
 ```
@@ -52,7 +51,7 @@ Every new crypto paper, scored for market risk the day it lands.
 
 PREPRINT reads arXiv and ePrint live and marks the papers that matter on the BTC chart.
 
-CA: [CA]
+CA: HdguE2684MrVBrK5ojw8cJCB1p1AzXkLvPfyqsS6pump
 [länk]
 ```
 2. Dag 1–2, Check a paper (249/280) · bifoga skärmdump av rapporten:
@@ -74,4 +73,4 @@ Next: the alert desk. Papers scoring 70+ go straight to X and Telegram.
 [länk]
 ```
 
-Utan Premium går inget att redigera. Dubbelkolla [länk] och [CA] innan du postar.
+Utan Premium går inget att redigera. Dubbelkolla [länk] och HdguE2684MrVBrK5ojw8cJCB1p1AzXkLvPfyqsS6pump innan du postar.
